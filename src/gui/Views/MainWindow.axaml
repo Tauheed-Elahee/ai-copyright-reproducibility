@@ -138,7 +138,7 @@
           <Button Grid.Column="2" Content="Load Config" Command="{Binding LoadConfigCommand}" Margin="6,0,0,0" />
         </Grid>
 
-        <Button Grid.Row="2" Content="New project from template…"
+        <Button Grid.Row="2" Content="Create Blank Project"
                 Command="{Binding CreateFromTemplateCommand}"
                 HorizontalAlignment="Left" Margin="0,0,0,8" />
 

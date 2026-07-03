@@ -492,9 +492,49 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 endpointsVm.LoadFrom(result.Endpoints, result.EndpointsFile);
                 Endpoints = endpointsVm;
 
+                void RefreshEndpointSuggestions() =>
+                    deploymentsVm.AvailableEndpointNames =
+                        endpointsVm.Endpoints
+                            .Select(e => e.Name)
+                            .Where(n => !string.IsNullOrWhiteSpace(n))
+                            .ToList();
+
+                endpointsVm.Endpoints.CollectionChanged += (_, e) =>
+                {
+                    if (e.NewItems != null)
+                        foreach (EndpointRowViewModel ep in e.NewItems)
+                            ep.PropertyChanged += (_, args) =>
+                            {
+                                if (args.PropertyName == nameof(EndpointRowViewModel.Name))
+                                    RefreshEndpointSuggestions();
+                            };
+                    RefreshEndpointSuggestions();
+                };
+                RefreshEndpointSuggestions();
+
                 var secretsVm = new SecretsViewModel();
                 secretsVm.LoadFrom(result.Secrets, result.SecretsFile);
                 Secrets = secretsVm;
+
+                void RefreshSecretSuggestions() =>
+                    endpointsVm.AvailableSecretNames =
+                        secretsVm.Rows
+                            .Select(r => r.Key)
+                            .Where(k => !string.IsNullOrWhiteSpace(k))
+                            .ToList();
+
+                secretsVm.Rows.CollectionChanged += (_, e) =>
+                {
+                    if (e.NewItems != null)
+                        foreach (SecretRowViewModel sr in e.NewItems)
+                            sr.PropertyChanged += (_, args) =>
+                            {
+                                if (args.PropertyName == nameof(SecretRowViewModel.Key))
+                                    RefreshSecretSuggestions();
+                            };
+                    RefreshSecretSuggestions();
+                };
+                RefreshSecretSuggestions();
 
                 var inputsVm = new InputsViewModel();
                 inputsVm.LoadFrom(result.Queries, result.QueriesFile, result.Texts, result.TextsFile, result.Prompts, result.PromptsFile);

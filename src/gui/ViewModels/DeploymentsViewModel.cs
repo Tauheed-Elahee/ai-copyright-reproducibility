@@ -212,6 +212,13 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         public bool    CanEdit  => _filePath != null;
         public bool    HasItems => Deployments.Count > 0;
 
+        private IReadOnlyList<string> _availableEndpointNames = Array.Empty<string>();
+        public IReadOnlyList<string> AvailableEndpointNames
+        {
+            get => _availableEndpointNames;
+            internal set { _availableEndpointNames = value; this.RaisePropertyChanged(); }
+        }
+
         public string? SaveError
         {
             get => _saveError;

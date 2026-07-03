@@ -372,7 +372,10 @@
                         SelectedItem="{Binding Mode}" HorizontalAlignment="Stretch" />
 
               <TextBlock Text="Endpoint" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
-              <TextBox Text="{Binding Endpoint}" PlaceholderText="https://..." />
+              <AutoCompleteBox Text="{Binding Endpoint}"
+                               ItemsSource="{Binding $parent[ScrollViewer].DataContext.Deployments.AvailableEndpointNames}"
+                               FilterMode="ContainsOrdinal"
+                               HorizontalAlignment="Stretch" />
 
               <!-- Connection fields -->
               <TextBlock Text="Connection Fields" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
@@ -549,7 +552,10 @@
               <TextBox Text="{Binding AuthType}" PlaceholderText="api_key" />
 
               <TextBlock Text="Auth Key (secret name)" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
-              <TextBox Text="{Binding AuthKey}" PlaceholderText="my_api_key" />
+              <AutoCompleteBox Text="{Binding AuthKey}"
+                               ItemsSource="{Binding $parent[ScrollViewer].DataContext.Endpoints.AvailableSecretNames}"
+                               FilterMode="ContainsOrdinal"
+                               HorizontalAlignment="Stretch" />
 
               <TextBlock Text="Auth Scope" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
               <TextBox Text="{Binding AuthScope}" PlaceholderText="optional scope" />

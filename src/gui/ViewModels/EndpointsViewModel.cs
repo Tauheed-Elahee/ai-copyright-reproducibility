@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -96,6 +97,13 @@ namespace AICopyrightReproducibility.Gui.ViewModels
 
         public bool    CanEdit  => _filePath != null;
         public bool    HasItems => Endpoints.Count > 0;
+
+        private IReadOnlyList<string> _availableSecretNames = Array.Empty<string>();
+        public IReadOnlyList<string> AvailableSecretNames
+        {
+            get => _availableSecretNames;
+            internal set { _availableSecretNames = value; this.RaisePropertyChanged(); }
+        }
 
         public string? SaveError
         {

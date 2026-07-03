@@ -172,8 +172,6 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 this.RaisePropertyChanged(nameof(IsOpenPage));
                 this.RaisePropertyChanged(nameof(IsExperimentsPage));
                 this.RaisePropertyChanged(nameof(IsDeploymentsPage));
-                this.RaisePropertyChanged(nameof(IsEndpointsPage));
-                this.RaisePropertyChanged(nameof(IsSecretsPage));
                 this.RaisePropertyChanged(nameof(IsInputsPage));
                 this.RaisePropertyChanged(nameof(IsRunPage));
                 this.RaisePropertyChanged(nameof(IsOutputPage));
@@ -186,14 +184,12 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         public bool IsOpenPage        => _selectedTabIndex == 0;
         public bool IsExperimentsPage => _selectedTabIndex == 1;
         public bool IsDeploymentsPage => _selectedTabIndex == 2;
-        public bool IsEndpointsPage   => _selectedTabIndex == 3;
-        public bool IsSecretsPage     => _selectedTabIndex == 4;
-        public bool IsInputsPage      => _selectedTabIndex == 5;
-        public bool IsRunPage         => _selectedTabIndex == 6;
-        public bool IsOutputPage      => _selectedTabIndex == 7;
-        public bool IsSettingsPage    => _selectedTabIndex == 8;
-        public bool IsLicensePage     => _selectedTabIndex == 9;
-        public bool IsAboutPage       => _selectedTabIndex == 10;
+        public bool IsInputsPage      => _selectedTabIndex == 3;
+        public bool IsRunPage         => _selectedTabIndex == 4;
+        public bool IsOutputPage      => _selectedTabIndex == 5;
+        public bool IsSettingsPage    => _selectedTabIndex == 6;
+        public bool IsLicensePage     => _selectedTabIndex == 7;
+        public bool IsAboutPage       => _selectedTabIndex == 8;
 
         public bool ShowVerbose
         {
@@ -314,7 +310,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 },
                 this.WhenAnyValue(x => x.OutputDir).Select(d => d != null));
 
-            GoToOutputCommand     = ReactiveCommand.Create(() => { SelectedTabIndex = 7; });
+            GoToOutputCommand     = ReactiveCommand.Create(() => { SelectedTabIndex = 5; });
             SelectAllLogsCommand  = ReactiveCommand.Create(() => SetAllFilters(true));
             SelectNoneLogsCommand = ReactiveCommand.Create(() => SetAllFilters(false));
             OpenRecentCommand     = ReactiveCommand.CreateFromTask<string>(ExecuteOpenRecent);

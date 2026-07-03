@@ -135,6 +135,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         }
 
         private DeploymentsViewModel? _deployments;
+        private EndpointsViewModel?   _endpoints;
         private SecretsViewModel?     _secrets;
         private InputsViewModel?      _inputs;
 
@@ -142,6 +143,12 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         {
             get => _deployments;
             private set => this.RaiseAndSetIfChanged(ref _deployments, value);
+        }
+
+        public EndpointsViewModel? Endpoints
+        {
+            get => _endpoints;
+            private set => this.RaiseAndSetIfChanged(ref _endpoints, value);
         }
 
         public SecretsViewModel? Secrets
@@ -165,6 +172,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 this.RaisePropertyChanged(nameof(IsOpenPage));
                 this.RaisePropertyChanged(nameof(IsExperimentsPage));
                 this.RaisePropertyChanged(nameof(IsDeploymentsPage));
+                this.RaisePropertyChanged(nameof(IsEndpointsPage));
                 this.RaisePropertyChanged(nameof(IsSecretsPage));
                 this.RaisePropertyChanged(nameof(IsInputsPage));
                 this.RaisePropertyChanged(nameof(IsRunPage));
@@ -178,13 +186,14 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         public bool IsOpenPage        => _selectedTabIndex == 0;
         public bool IsExperimentsPage => _selectedTabIndex == 1;
         public bool IsDeploymentsPage => _selectedTabIndex == 2;
-        public bool IsSecretsPage     => _selectedTabIndex == 3;
-        public bool IsInputsPage      => _selectedTabIndex == 4;
-        public bool IsRunPage         => _selectedTabIndex == 5;
-        public bool IsOutputPage      => _selectedTabIndex == 6;
-        public bool IsSettingsPage    => _selectedTabIndex == 7;
-        public bool IsLicensePage     => _selectedTabIndex == 8;
-        public bool IsAboutPage       => _selectedTabIndex == 9;
+        public bool IsEndpointsPage   => _selectedTabIndex == 3;
+        public bool IsSecretsPage     => _selectedTabIndex == 4;
+        public bool IsInputsPage      => _selectedTabIndex == 5;
+        public bool IsRunPage         => _selectedTabIndex == 6;
+        public bool IsOutputPage      => _selectedTabIndex == 7;
+        public bool IsSettingsPage    => _selectedTabIndex == 8;
+        public bool IsLicensePage     => _selectedTabIndex == 9;
+        public bool IsAboutPage       => _selectedTabIndex == 10;
 
         public bool ShowVerbose
         {
@@ -305,7 +314,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 },
                 this.WhenAnyValue(x => x.OutputDir).Select(d => d != null));
 
-            GoToOutputCommand     = ReactiveCommand.Create(() => { SelectedTabIndex = 6; });
+            GoToOutputCommand     = ReactiveCommand.Create(() => { SelectedTabIndex = 7; });
             SelectAllLogsCommand  = ReactiveCommand.Create(() => SetAllFilters(true));
             SelectNoneLogsCommand = ReactiveCommand.Create(() => SetAllFilters(false));
             OpenRecentCommand     = ReactiveCommand.CreateFromTask<string>(ExecuteOpenRecent);
@@ -377,6 +386,15 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                             deploymentsFile = p;
                         }
                     }
+
+                    // ── Endpoints ─────────────────────────────────────────────
+                    string endpointsPath   = System.IO.Path.Combine(configLocDir, "endpoints.json");
+                    bool   endpointsExists = File.Exists(endpointsPath);
+                    EndpointsConfig endpointsCfg = endpointsExists
+                        ? JsonSerializer.Deserialize<EndpointsConfig>(
+                              File.ReadAllText(endpointsPath), ProjectLoader.ReadOpts) ?? new()
+                        : new();
+                    string? endpointsFile = endpointsExists ? endpointsPath : null;
 
                     // ── Secrets ───────────────────────────────────────────────
                     string secretsPath = System.IO.Path.Combine(configLocDir, "secrets.json");
@@ -451,6 +469,8 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                         PreviousRuns     = runs,
                         Deployments      = deployments,
                         DeploymentsFile  = deploymentsFile,
+                        Endpoints        = endpointsCfg,
+                        EndpointsFile    = endpointsFile,
                         Secrets      = secretsCfg,
                         SecretsFile  = secretsFile,
                         Queries      = queries,
@@ -467,6 +487,10 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 var deploymentsVm = new DeploymentsViewModel();
                 deploymentsVm.LoadFrom(result.Deployments, result.DeploymentsFile);
                 Deployments = deploymentsVm;
+
+                var endpointsVm = new EndpointsViewModel();
+                endpointsVm.LoadFrom(result.Endpoints, result.EndpointsFile);
+                Endpoints = endpointsVm;
 
                 var secretsVm = new SecretsViewModel();
                 secretsVm.LoadFrom(result.Secrets, result.SecretsFile);

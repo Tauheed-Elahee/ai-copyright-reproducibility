@@ -84,25 +84,31 @@
           <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.Cloud}" />
         </ui:FANavigationViewItem.IconSource>
       </ui:FANavigationViewItem>
-      <ui:FANavigationViewItem Content="Secrets" Tag="3" x:Name="NavSecrets"
+      <ui:FANavigationViewItem Content="Endpoints" Tag="3" x:Name="NavEndpoints"
+          IsEnabled="{Binding HasProject}">
+        <ui:FANavigationViewItem.IconSource>
+          <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.Link}" />
+        </ui:FANavigationViewItem.IconSource>
+      </ui:FANavigationViewItem>
+      <ui:FANavigationViewItem Content="Secrets" Tag="4" x:Name="NavSecrets"
           IsEnabled="{Binding HasProject}">
         <ui:FANavigationViewItem.IconSource>
           <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.Permissions}" />
         </ui:FANavigationViewItem.IconSource>
       </ui:FANavigationViewItem>
-      <ui:FANavigationViewItem Content="Inputs" Tag="4" x:Name="NavInputs"
+      <ui:FANavigationViewItem Content="Inputs" Tag="5" x:Name="NavInputs"
           IsEnabled="{Binding HasProject}">
         <ui:FANavigationViewItem.IconSource>
           <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.BulletList}" />
         </ui:FANavigationViewItem.IconSource>
       </ui:FANavigationViewItem>
-      <ui:FANavigationViewItem Content="Run" Tag="5" x:Name="NavRun"
+      <ui:FANavigationViewItem Content="Run" Tag="6" x:Name="NavRun"
           IsEnabled="{Binding HasProject}">
         <ui:FANavigationViewItem.IconSource>
           <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.Play}" />
         </ui:FANavigationViewItem.IconSource>
       </ui:FANavigationViewItem>
-      <ui:FANavigationViewItem Content="Output" Tag="6" x:Name="NavOutput"
+      <ui:FANavigationViewItem Content="Output" Tag="7" x:Name="NavOutput"
           IsEnabled="{Binding IsOutputAvailable}">
         <ui:FANavigationViewItem.IconSource>
           <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.SlideShow}" />
@@ -111,17 +117,17 @@
     </ui:FANavigationView.MenuItems>
 
     <ui:FANavigationView.FooterMenuItems>
-      <ui:FANavigationViewItem Content="Settings" Tag="7" x:Name="NavSettings">
+      <ui:FANavigationViewItem Content="Settings" Tag="8" x:Name="NavSettings">
         <ui:FANavigationViewItem.IconSource>
           <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.Settings}" />
         </ui:FANavigationViewItem.IconSource>
       </ui:FANavigationViewItem>
-      <ui:FANavigationViewItem Content="License" Tag="8" x:Name="NavLicense">
+      <ui:FANavigationViewItem Content="License" Tag="9" x:Name="NavLicense">
         <ui:FANavigationViewItem.IconSource>
           <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.ProtectedDocument}" />
         </ui:FANavigationViewItem.IconSource>
       </ui:FANavigationViewItem>
-      <ui:FANavigationViewItem Content="About" Tag="9" x:Name="NavAbout">
+      <ui:FANavigationViewItem Content="About" Tag="10" x:Name="NavAbout">
         <ui:FANavigationViewItem.IconSource>
           <ui:FASymbolIconSource Symbol="{x:Static ui:FASymbol.Help}" />
         </ui:FANavigationViewItem.IconSource>
@@ -491,6 +497,101 @@
           <TextBlock Text="{Binding Deployments.SaveError}" Foreground="#EF5350"
                      VerticalAlignment="Center"
                      IsVisible="{Binding Deployments.SaveError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+
+      </Grid>
+
+      <!-- ── Endpoints ─────────────────────────────────────────────────── -->
+      <Grid RowDefinitions="Auto,*,Auto" Margin="12,8,12,12"
+            IsVisible="{Binding IsEndpointsPage}"
+            x:CompileBindings="False">
+
+        <TextBlock Grid.Row="0" Text="Endpoints" FontWeight="Bold" FontSize="18" Margin="0,0,0,8" />
+
+        <TextBlock Grid.Row="1"
+                   Text="No endpoints file found (config/endpoints.json)."
+                   IsVisible="{Binding !Endpoints.CanEdit}"
+                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                   VerticalAlignment="Top" Margin="0,8" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="180,4,*"
+              IsVisible="{Binding Endpoints.CanEdit}">
+
+          <Grid Grid.Column="0" RowDefinitions="*,Auto">
+            <ListBox Grid.Row="0"
+                     ItemsSource="{Binding Endpoints.Endpoints}"
+                     SelectedItem="{Binding Endpoints.SelectedEndpoint}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
+              <Button Content="Add"    Command="{Binding Endpoints.AddCommand}"    Padding="8,3" FontSize="12" />
+              <Button Content="Delete" Command="{Binding Endpoints.DeleteCommand}" Padding="8,3" FontSize="12" />
+            </StackPanel>
+          </Grid>
+
+          <GridSplitter Grid.Column="1" ResizeBehavior="PreviousAndNext" />
+
+          <ScrollViewer Grid.Column="2" Padding="12,0,0,0"
+                        IsVisible="{Binding Endpoints.SelectedEndpoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Spacing="8" DataContext="{Binding Endpoints.SelectedEndpoint}">
+
+              <TextBlock Text="Name" FontWeight="SemiBold" FontSize="12" />
+              <TextBox Text="{Binding Name}" PlaceholderText="endpoint name" />
+
+              <TextBlock Text="URL" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+              <TextBox Text="{Binding Url}" PlaceholderText="https://example.com/${field}" />
+
+              <TextBlock Text="Auth Type" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+              <TextBox Text="{Binding AuthType}" PlaceholderText="api_key" />
+
+              <TextBlock Text="Auth Key (secret name)" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+              <TextBox Text="{Binding AuthKey}" PlaceholderText="my_api_key" />
+
+              <TextBlock Text="Auth Scope" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+              <TextBox Text="{Binding AuthScope}" PlaceholderText="optional scope" />
+
+              <TextBlock Text="Auth Header" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+              <TextBox Text="{Binding AuthHeader}" PlaceholderText="Authorization" />
+
+              <TextBlock Text="Auth Scheme" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+              <TextBox Text="{Binding AuthScheme}" PlaceholderText="Bearer" />
+
+              <TextBlock Text="URL Template Fields" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+              <ItemsControl ItemsSource="{Binding FieldRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                      <TextBox Grid.Column="0" Text="{Binding Name}" PlaceholderText="field name"
+                               FontFamily="Cascadia Code,Consolas,Menlo,monospace" FontSize="12" />
+                      <Button  Grid.Column="1" Content="✕"
+                               Command="{Binding $parent[ItemsControl].DataContext.DeleteFieldCommand}"
+                               CommandParameter="{Binding}"
+                               Padding="6,3" Margin="4,0,0,0" FontSize="11" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="Add field" Command="{Binding AddFieldCommand}"
+                      Padding="8,3" FontSize="12" />
+
+            </StackPanel>
+          </ScrollViewer>
+
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12"
+                    Margin="0,8,0,0" IsVisible="{Binding Endpoints.CanEdit}">
+          <Button Content="Save endpoints" Command="{Binding Endpoints.SaveCommand}" />
+          <TextBlock Text="Saved ✓" Foreground="#66BB6A" FontWeight="SemiBold"
+                     VerticalAlignment="Center"
+                     IsVisible="{Binding Endpoints.SaveSuccess}" />
+          <TextBlock Text="{Binding Endpoints.SaveError}" Foreground="#EF5350"
+                     VerticalAlignment="Center"
+                     IsVisible="{Binding Endpoints.SaveError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
 
       </Grid>

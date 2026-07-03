@@ -499,18 +499,42 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                             .Where(n => !string.IsNullOrWhiteSpace(n))
                             .ToList();
 
+                IReadOnlyList<string> GetEndpointFields(string name) =>
+                    endpointsVm.Endpoints
+                        .FirstOrDefault(e => e.Name == name)
+                        ?.FieldRows.Select(f => f.Name)
+                        .Where(n => !string.IsNullOrWhiteSpace(n))
+                        .ToList() ?? (IReadOnlyList<string>)Array.Empty<string>();
+
+                void SubscribeEndpointFieldChanges(EndpointRowViewModel ep)
+                {
+                    ep.PropertyChanged += (_, args) =>
+                    {
+                        if (args.PropertyName == nameof(EndpointRowViewModel.Name))
+                            RefreshEndpointSuggestions();
+                    };
+                    ep.FieldRows.CollectionChanged += (_, fe) =>
+                    {
+                        if (fe.NewItems != null)
+                            foreach (FieldNameRowViewModel f in fe.NewItems)
+                                f.PropertyChanged += (_, _) => deploymentsVm.RefreshAllConnectionFieldKeys();
+                        deploymentsVm.RefreshAllConnectionFieldKeys();
+                    };
+                }
+
                 endpointsVm.Endpoints.CollectionChanged += (_, e) =>
                 {
                     if (e.NewItems != null)
                         foreach (EndpointRowViewModel ep in e.NewItems)
-                            ep.PropertyChanged += (_, args) =>
-                            {
-                                if (args.PropertyName == nameof(EndpointRowViewModel.Name))
-                                    RefreshEndpointSuggestions();
-                            };
+                            SubscribeEndpointFieldChanges(ep);
                     RefreshEndpointSuggestions();
+                    deploymentsVm.RefreshAllConnectionFieldKeys();
                 };
+                foreach (var ep in endpointsVm.Endpoints)
+                    SubscribeEndpointFieldChanges(ep);
                 RefreshEndpointSuggestions();
+
+                deploymentsVm.InitEndpointFieldLookup(GetEndpointFields);
 
                 var secretsVm = new SecretsViewModel();
                 secretsVm.LoadFrom(result.Secrets, result.SecretsFile);

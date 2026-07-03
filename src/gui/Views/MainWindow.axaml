@@ -383,7 +383,9 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
                     <Grid ColumnDefinitions="*,8,*,Auto" Margin="0,0,0,4">
-                      <TextBox Grid.Column="0" Text="{Binding Key}"   PlaceholderText="key"   />
+                      <AutoCompleteBox Grid.Column="0" Text="{Binding Key}" PlaceholderText="key"
+                                       ItemsSource="{Binding $parent[ItemsControl].DataContext.AvailableConnectionFieldKeys}"
+                                       FilterMode="ContainsOrdinal" HorizontalAlignment="Stretch" />
                       <TextBox Grid.Column="2" Text="{Binding Value}" PlaceholderText="value" />
                       <Button  Grid.Column="3" Content="✕"
                                Command="{Binding $parent[ItemsControl].DataContext.DeleteConnectionFieldCommand}"
@@ -570,22 +572,25 @@
                         SelectedItem="{Binding AuthScheme}" HorizontalAlignment="Stretch" />
 
               <TextBlock Text="URL Template Fields" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
-              <ItemsControl ItemsSource="{Binding FieldRows}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-                      <TextBox Grid.Column="0" Text="{Binding Name}" PlaceholderText="field name"
-                               FontFamily="Cascadia Code,Consolas,Menlo,monospace" FontSize="12" />
-                      <Button  Grid.Column="1" Content="✕"
-                               Command="{Binding $parent[ItemsControl].DataContext.DeleteFieldCommand}"
-                               CommandParameter="{Binding}"
-                               Padding="6,3" Margin="4,0,0,0" FontSize="11" />
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <Button Content="Add field" Command="{Binding AddFieldCommand}"
-                      Padding="8,3" FontSize="12" />
+              <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                      BorderThickness="1" CornerRadius="4" Padding="6">
+                <ItemsControl ItemsSource="{Binding FieldRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                        <TextBox Grid.Column="0" Text="{Binding Name}" PlaceholderText="field name"
+                                 FontFamily="Cascadia Code,Consolas,Menlo,monospace" FontSize="12" />
+                        <Button  Grid.Column="1" Content="✕"
+                                 Command="{Binding $parent[ItemsControl].DataContext.DeleteFieldCommand}"
+                                 CommandParameter="{Binding}"
+                                 Padding="6,3" Margin="4,0,0,0" FontSize="11" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+              <Button Content="+ Add field" Command="{Binding AddFieldCommand}"
+                      Padding="8,3" FontSize="12" HorizontalAlignment="Left" />
 
             </StackPanel>
           </ScrollViewer>

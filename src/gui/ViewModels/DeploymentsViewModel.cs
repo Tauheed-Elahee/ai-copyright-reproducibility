@@ -53,9 +53,31 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         public static IReadOnlyList<DeploymentMode> AvailableModes { get; } =
             Enum.GetValues<DeploymentMode>().ToArray();
 
-        public string         Label    { get => _label;    set => this.RaiseAndSetIfChanged(ref _label,    value); }
-        public DeploymentMode Mode     { get => _mode;     set => this.RaiseAndSetIfChanged(ref _mode,     value); }
-        public string         Endpoint { get => _endpoint; set => this.RaiseAndSetIfChanged(ref _endpoint, value); }
+        public string         Label { get => _label; set => this.RaiseAndSetIfChanged(ref _label, value); }
+        public DeploymentMode Mode  { get => _mode;  set => this.RaiseAndSetIfChanged(ref _mode,  value); }
+        public string Endpoint
+        {
+            get => _endpoint;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _endpoint, value);
+                this.RaisePropertyChanged(nameof(AvailableConnectionFieldKeys));
+            }
+        }
+
+        private Func<string, IReadOnlyList<string>>? _fieldKeyLookup;
+
+        public IReadOnlyList<string> AvailableConnectionFieldKeys =>
+            _fieldKeyLookup?.Invoke(_endpoint) ?? Array.Empty<string>();
+
+        internal void InitFieldKeyLookup(Func<string, IReadOnlyList<string>> lookup)
+        {
+            _fieldKeyLookup = lookup;
+            this.RaisePropertyChanged(nameof(AvailableConnectionFieldKeys));
+        }
+
+        internal void RefreshConnectionFieldKeys() =>
+            this.RaisePropertyChanged(nameof(AvailableConnectionFieldKeys));
 
         public ObservableCollection<ConnectionFieldRowViewModel> ConnectionFieldRows { get; } = new();
         public ObservableCollection<ParameterRowViewModel>       ParameterRows       { get; } = new();
@@ -235,9 +257,30 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> AddCommand    { get; }
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> DeleteCommand { get; }
 
+        private Func<string, IReadOnlyList<string>>? _endpointFieldLookup;
+
+        internal void InitEndpointFieldLookup(Func<string, IReadOnlyList<string>> lookup)
+        {
+            _endpointFieldLookup = lookup;
+            foreach (var row in Deployments)
+                row.InitFieldKeyLookup(lookup);
+        }
+
+        internal void RefreshAllConnectionFieldKeys()
+        {
+            foreach (var row in Deployments)
+                row.RefreshConnectionFieldKeys();
+        }
+
         public DeploymentsViewModel()
         {
-            Deployments.CollectionChanged += (_, _) => this.RaisePropertyChanged(nameof(HasItems));
+            Deployments.CollectionChanged += (_, e) =>
+            {
+                this.RaisePropertyChanged(nameof(HasItems));
+                if (e.NewItems != null && _endpointFieldLookup != null)
+                    foreach (DeploymentRowViewModel row in e.NewItems)
+                        row.InitFieldKeyLookup(_endpointFieldLookup);
+            };
 
             SaveCommand   = ReactiveCommand.Create(ExecuteSave);
             AddCommand    = ReactiveCommand.Create(ExecuteAdd);

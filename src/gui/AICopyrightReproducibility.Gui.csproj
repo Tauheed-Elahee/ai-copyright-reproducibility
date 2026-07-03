@@ -29,4 +29,19 @@
     <ProjectReference Include="../core/AICopyrightReproducibility.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../../example.project/project.json"                     LogicalName="aicr.template/project.json" />
+    <EmbeddedResource Include="../../example.project/config/deployments.json"          LogicalName="aicr.template/config/deployments.json" />
+    <EmbeddedResource Include="../../example.project/config/endpoints.json"            LogicalName="aicr.template/config/endpoints.json" />
+    <EmbeddedResource Include="../../example.project/config/endpoints.template.json"   LogicalName="aicr.template/config/endpoints.template.json" />
+    <EmbeddedResource Include="../../example.project/config/experiment.json"           LogicalName="aicr.template/config/experiment.json" />
+    <EmbeddedResource Include="../../example.project/config/secrets.json"              LogicalName="aicr.template/config/secrets.json" />
+    <EmbeddedResource Include="../../example.project/config/secrets.template.json"     LogicalName="aicr.template/config/secrets.template.json" />
+    <EmbeddedResource Include="../../example.project/input/prompts.json"               LogicalName="aicr.template/input/prompts.json" />
+    <EmbeddedResource Include="../../example.project/input/queries.json"               LogicalName="aicr.template/input/queries.json" />
+    <EmbeddedResource Include="../../example.project/input/text.json"                  LogicalName="aicr.template/input/text.json" />
+    <EmbeddedResource Include="../../example.project/log/.placeholder"                 LogicalName="aicr.template/log/.placeholder" />
+    <EmbeddedResource Include="../../example.project/output/.placeholder"              LogicalName="aicr.template/output/.placeholder" />
+  </ItemGroup>
+
 </Project>

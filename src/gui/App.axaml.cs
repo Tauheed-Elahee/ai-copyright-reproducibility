@@ -24,7 +24,18 @@ namespace AICopyrightReproducibility.Gui
                     var result = await win.StorageProvider.OpenFolderPickerAsync(
                         new FolderPickerOpenOptions
                         {
-                            Title       = "Select project directory",
+                            Title         = "Select project directory",
+                            AllowMultiple = false
+                        });
+                    return result.Count > 0 ? result[0].TryGetLocalPath() : null;
+                });
+
+                vm.SetCreateFromTemplateDelegate(async () =>
+                {
+                    var result = await win.StorageProvider.OpenFolderPickerAsync(
+                        new FolderPickerOpenOptions
+                        {
+                            Title         = "Choose destination folder for new project",
                             AllowMultiple = false
                         });
                     return result.Count > 0 ? result[0].TryGetLocalPath() : null;

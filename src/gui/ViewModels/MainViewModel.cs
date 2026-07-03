@@ -55,6 +55,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
 
         private CancellationTokenSource? _runCts;
         private Func<Task<string?>>?     _browseDelegate;
+        private Func<Task<string?>>?     _createFromTemplateDelegate;
 
         private static string RecentFilePath =>
             System.IO.Path.Combine(AppPaths.StateDir, "recent.json");
@@ -263,15 +264,16 @@ namespace AICopyrightReproducibility.Gui.ViewModels
             }
         }
 
-        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> BrowseCommand           { get; }
-        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> LoadConfigCommand       { get; }
-        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> RunCommand              { get; }
-        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> CancelCommand           { get; }
-        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> OpenOutputFolderCommand { get; }
-        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> GoToOutputCommand       { get; }
-        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> SelectAllLogsCommand    { get; }
-        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> SelectNoneLogsCommand   { get; }
-        public ReactiveCommand<string, System.Reactive.Unit>               OpenRecentCommand       { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> BrowseCommand                  { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> LoadConfigCommand              { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> CreateFromTemplateCommand      { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> RunCommand                     { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> CancelCommand                  { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> OpenOutputFolderCommand        { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> GoToOutputCommand              { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> SelectAllLogsCommand           { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> SelectNoneLogsCommand          { get; }
+        public ReactiveCommand<string, System.Reactive.Unit>               OpenRecentCommand               { get; }
 
         public MainViewModel()
         {
@@ -310,13 +312,15 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 },
                 this.WhenAnyValue(x => x.OutputDir).Select(d => d != null));
 
-            GoToOutputCommand     = ReactiveCommand.Create(() => { SelectedTabIndex = 5; });
-            SelectAllLogsCommand  = ReactiveCommand.Create(() => SetAllFilters(true));
-            SelectNoneLogsCommand = ReactiveCommand.Create(() => SetAllFilters(false));
-            OpenRecentCommand     = ReactiveCommand.CreateFromTask<string>(ExecuteOpenRecent);
+            GoToOutputCommand            = ReactiveCommand.Create(() => { SelectedTabIndex = 5; });
+            SelectAllLogsCommand         = ReactiveCommand.Create(() => SetAllFilters(true));
+            SelectNoneLogsCommand        = ReactiveCommand.Create(() => SetAllFilters(false));
+            OpenRecentCommand            = ReactiveCommand.CreateFromTask<string>(ExecuteOpenRecent);
+            CreateFromTemplateCommand    = ReactiveCommand.CreateFromTask(ExecuteCreateFromTemplate);
         }
 
         public void SetBrowseDelegate(Func<Task<string?>> del) => _browseDelegate = del;
+        public void SetCreateFromTemplateDelegate(Func<Task<string?>> del) => _createFromTemplateDelegate = del;
 
         private async Task ExecuteBrowse()
         {
@@ -324,6 +328,32 @@ namespace AICopyrightReproducibility.Gui.ViewModels
             string? path = await _browseDelegate();
             if (!string.IsNullOrWhiteSpace(path))
                 ProjectDir = path;
+        }
+
+        private async Task ExecuteCreateFromTemplate()
+        {
+            if (_createFromTemplateDelegate == null) return;
+            string? dest = await _createFromTemplateDelegate();
+            if (string.IsNullOrWhiteSpace(dest)) return;
+
+            await Task.Run(() =>
+            {
+                const string prefix = "aicr.template/";
+                var asm = Assembly.GetExecutingAssembly();
+                foreach (var name in asm.GetManifestResourceNames())
+                {
+                    if (!name.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                    string rel = name.Substring(prefix.Length);
+                    string fullPath = Path.Combine(dest, rel);
+                    Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+                    using var src = asm.GetManifestResourceStream(name)!;
+                    using var dst = File.Create(fullPath);
+                    src.CopyTo(dst);
+                }
+            });
+
+            ProjectDir = dest;
+            await ExecuteLoadConfig();
         }
 
         private async Task ExecuteOpenRecent(string path)

@@ -126,7 +126,7 @@
     <Grid>
 
       <!-- ── Open ─────────────────────────────────────────────────────── -->
-      <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" Margin="12" IsVisible="{Binding IsOpenPage}">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" Margin="12" IsVisible="{Binding IsOpenPage}">
 
         <TextBlock Grid.Row="0" Text="Open Project" FontWeight="Bold" FontSize="18" Margin="0,0,0,8" />
 
@@ -138,12 +138,16 @@
           <Button Grid.Column="2" Content="Load Config" Command="{Binding LoadConfigCommand}" Margin="6,0,0,0" />
         </Grid>
 
-        <TextBlock Grid.Row="2"
+        <Button Grid.Row="2" Content="New project from template…"
+                Command="{Binding CreateFromTemplateCommand}"
+                HorizontalAlignment="Left" Margin="0,0,0,8" />
+
+        <TextBlock Grid.Row="3"
                    Text="Browse to or type a project directory, then click Load Config."
                    TextWrapping="Wrap" Margin="0,2,0,8"
                    IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNull}}" />
 
-        <Border Grid.Row="3"
+        <Border Grid.Row="4"
                 BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
                 BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,8"
                 IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -164,12 +168,12 @@
           </Grid>
         </Border>
 
-        <TextBlock Grid.Row="4"
+        <TextBlock Grid.Row="5"
                    Text="{Binding ErrorMessage}" Foreground="#EF5350" FontWeight="SemiBold" TextWrapping="Wrap"
                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                    Margin="0,0,0,8" />
 
-        <Grid Grid.Row="5" RowDefinitions="Auto,*" IsVisible="{Binding HasRecentProjects}">
+        <Grid Grid.Row="6" RowDefinitions="Auto,*" IsVisible="{Binding HasRecentProjects}">
           <TextBlock Grid.Row="0" Text="Recent" FontWeight="SemiBold" FontSize="13"
                      Margin="0,0,0,4" />
           <ItemsControl Grid.Row="1" ItemsSource="{Binding RecentProjects}" x:CompileBindings="False">

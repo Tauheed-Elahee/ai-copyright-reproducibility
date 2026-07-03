@@ -37,6 +37,10 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         public string  AuthHeader { get => _authHeader; set => this.RaiseAndSetIfChanged(ref _authHeader, value); }
         public string? AuthScheme { get => _authScheme; set => this.RaiseAndSetIfChanged(ref _authScheme, value); }
 
+        public static readonly string[] AvailableAuthTypes   = ["api_key", "none"];
+        public static readonly string[] AvailableAuthHeaders = ["Authorization", "X-API-Key", "X-Auth-Token"];
+        public static readonly string[] AvailableAuthSchemes = ["Bearer", "Basic"];
+
         public ObservableCollection<FieldNameRowViewModel> FieldRows { get; } = new();
 
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> AddFieldCommand    { get; }

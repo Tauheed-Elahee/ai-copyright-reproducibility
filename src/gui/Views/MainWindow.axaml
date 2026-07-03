@@ -549,7 +549,8 @@
               <TextBox Text="{Binding Url}" PlaceholderText="https://example.com/${field}" />
 
               <TextBlock Text="Auth Type" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
-              <TextBox Text="{Binding AuthType}" PlaceholderText="api_key" />
+              <ComboBox ItemsSource="{x:Static vm:EndpointRowViewModel.AvailableAuthTypes}"
+                        SelectedItem="{Binding AuthType}" HorizontalAlignment="Stretch" />
 
               <TextBlock Text="Auth Key (secret name)" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
               <AutoCompleteBox Text="{Binding AuthKey}"
@@ -561,10 +562,12 @@
               <TextBox Text="{Binding AuthScope}" PlaceholderText="optional scope" />
 
               <TextBlock Text="Auth Header" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
-              <TextBox Text="{Binding AuthHeader}" PlaceholderText="Authorization" />
+              <ComboBox ItemsSource="{x:Static vm:EndpointRowViewModel.AvailableAuthHeaders}"
+                        SelectedItem="{Binding AuthHeader}" HorizontalAlignment="Stretch" />
 
               <TextBlock Text="Auth Scheme" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
-              <TextBox Text="{Binding AuthScheme}" PlaceholderText="Bearer" />
+              <ComboBox ItemsSource="{x:Static vm:EndpointRowViewModel.AvailableAuthSchemes}"
+                        SelectedItem="{Binding AuthScheme}" HorizontalAlignment="Stretch" />
 
               <TextBlock Text="URL Template Fields" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
               <ItemsControl ItemsSource="{Binding FieldRows}">

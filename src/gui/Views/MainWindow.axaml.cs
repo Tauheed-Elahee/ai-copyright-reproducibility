@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AICopyrightReproducibility.Gui.ViewModels;
 using FluentAvalonia.UI.Controls;
 using ReactiveUI;
@@ -28,7 +29,11 @@ namespace AICopyrightReproducibility.Gui.Views
             vm.Charts.Updated += (_, _) => RefreshCharts(vm.Charts);
 
             vm.WhenAnyValue(x => x.SelectedTabIndex)
-              .Subscribe(idx => Dispatcher.UIThread.Post(() => SyncNavViewSelection(idx)));
+              .Subscribe(idx => Dispatcher.UIThread.Post(() =>
+              {
+                  SyncNavViewSelection(idx);
+                  Dispatcher.UIThread.Post(ResetPageScrollPositions, Avalonia.Threading.DispatcherPriority.Background);
+              }));
 
             SyncNavViewSelection(vm.SelectedTabIndex);
         }
@@ -59,6 +64,13 @@ namespace AICopyrightReproducibility.Gui.Views
             foreach (var item in NavView.FooterMenuItems.OfType<FANavigationViewItem>())
                 if (item.Tag as string == tag) return item;
             return null;
+        }
+
+        private void ResetPageScrollPositions()
+        {
+            foreach (var sv in this.GetVisualDescendants().OfType<ScrollViewer>())
+                if (sv != LogScrollViewer)
+                    sv.Offset = default;
         }
 
         private void OnLogLinesChanged(object? sender, NotifyCollectionChangedEventArgs e)

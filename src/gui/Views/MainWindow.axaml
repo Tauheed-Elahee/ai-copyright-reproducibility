@@ -1251,11 +1251,25 @@
         </TabControl>
       </Grid>
 
-      <!-- ── Settings (stub) ───────────────────────────────────────────── -->
-      <StackPanel Margin="12" Spacing="8" IsVisible="{Binding IsSettingsPage}">
+      <!-- ── Settings ─────────────────────────────────────────────────── -->
+      <StackPanel Margin="12" Spacing="20" IsVisible="{Binding IsSettingsPage}" x:CompileBindings="False">
         <TextBlock Text="Settings" FontWeight="Bold" FontSize="18" />
-        <TextBlock Text="Application settings coming soon."
-                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+
+        <!-- Theme -->
+        <StackPanel Spacing="6">
+          <TextBlock Text="Theme" FontWeight="SemiBold" FontSize="14" />
+          <ComboBox ItemsSource="{x:Static vm:MainViewModel.AvailableThemes}"
+                    SelectedItem="{Binding SelectedTheme}"
+                    Width="160" />
+        </StackPanel>
+
+        <!-- Recent Projects -->
+        <StackPanel Spacing="6">
+          <TextBlock Text="Recent Projects" FontWeight="SemiBold" FontSize="14" />
+          <Button Content="Clear recent projects"
+                  Command="{Binding ClearRecentProjectsCommand}" />
+        </StackPanel>
+
       </StackPanel>
 
       <!-- ── License ───────────────────────────────────────────────────── -->

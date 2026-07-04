@@ -10,6 +10,8 @@ using System.Text.Json.Serialization;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using ReactiveUI;
 using NuGet.Versioning;
@@ -58,7 +60,14 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         private Func<Task<string?>>?     _createFromTemplateDelegate;
 
         private static string RecentFilePath =>
-            System.IO.Path.Combine(AppPaths.StateDir, "recent.json");
+            Path.Combine(AppPaths.StateDir, "recent.json");
+
+        private static string AppSettingsPath =>
+            Path.Combine(AppPaths.ConfigDir, "settings.json");
+
+        public static readonly string[] AvailableThemes = ["System", "Light", "Dark"];
+
+        private string _selectedTheme = "System";
 
         public string ProjectDir
         {
@@ -228,6 +237,17 @@ namespace AICopyrightReproducibility.Gui.ViewModels
 
         public string AppVersion { get; } = GetGuiVersion().ToString();
 
+        public string SelectedTheme
+        {
+            get => _selectedTheme;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _selectedTheme, value);
+                ApplyTheme(value);
+                SaveAppSettings();
+            }
+        }
+
         public string WindowTitle => _state switch
         {
             RunState.Running   => $"aicr — {(_progressTotal > 0 ? 100 * _progressCompleted / _progressTotal : 0)}% ({_progressCompleted}/{_progressTotal})",
@@ -267,6 +287,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> BrowseCommand                  { get; }
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> LoadConfigCommand              { get; }
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> CreateFromTemplateCommand      { get; }
+        public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> ClearRecentProjectsCommand     { get; }
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> RunCommand                     { get; }
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> CancelCommand                  { get; }
         public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> OpenOutputFolderCommand        { get; }
@@ -317,6 +338,10 @@ namespace AICopyrightReproducibility.Gui.ViewModels
             SelectNoneLogsCommand        = ReactiveCommand.Create(() => SetAllFilters(false));
             OpenRecentCommand            = ReactiveCommand.CreateFromTask<string>(ExecuteOpenRecent);
             CreateFromTemplateCommand    = ReactiveCommand.CreateFromTask(ExecuteCreateFromTemplate);
+            ClearRecentProjectsCommand   = ReactiveCommand.Create(ExecuteClearRecentProjects,
+                this.WhenAnyValue(x => x.HasRecentProjects));
+
+            LoadAppSettings();
         }
 
         public void SetBrowseDelegate(Func<Task<string?>> del) => _browseDelegate = del;
@@ -810,6 +835,49 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         }
 
         // ── Recent projects ───────────────────────────────────────────────────
+
+        private void LoadAppSettings()
+        {
+            try
+            {
+                if (!File.Exists(AppSettingsPath)) return;
+                using var doc = JsonDocument.Parse(File.ReadAllText(AppSettingsPath));
+                if (doc.RootElement.TryGetProperty("theme", out var t))
+                {
+                    var theme = t.GetString() ?? "System";
+                    _selectedTheme = Array.IndexOf(AvailableThemes, theme) >= 0 ? theme : "System";
+                    ApplyTheme(_selectedTheme);
+                }
+            }
+            catch { }
+        }
+
+        private void SaveAppSettings()
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(AppSettingsPath)!);
+                File.WriteAllText(AppSettingsPath, JsonSerializer.Serialize(new { theme = _selectedTheme }));
+            }
+            catch { }
+        }
+
+        private static void ApplyTheme(string theme)
+        {
+            if (Application.Current is null) return;
+            Application.Current.RequestedThemeVariant = theme switch
+            {
+                "Light" => ThemeVariant.Light,
+                "Dark"  => ThemeVariant.Dark,
+                _       => ThemeVariant.Default,
+            };
+        }
+
+        private void ExecuteClearRecentProjects()
+        {
+            RecentProjects.Clear();
+            try { File.Delete(RecentFilePath); } catch { }
+        }
 
         private void LoadRecentProjects()
         {

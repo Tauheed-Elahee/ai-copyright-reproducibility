@@ -21,7 +21,7 @@ Built to support the [Clinical-AI Reproducibility Annex](https://github.com/Tauh
 
 ## Get started
 
-[Download the binary](getting-started/download) and follow the [Your first project](getting-started/first-project) guide.
+[Download](getting-started/download) the desktop app or CLI binary and follow the [Your first project](getting-started/first-project) guide. Experiments can be configured, run, and analysed either from the command line or in the [desktop GUI](gui).
 
 ## Browse results
 
@@ -35,6 +35,7 @@ The [Results viewer](results-viewer) is hosted at [ai-copyright-reproducibility.
 | [Project layout](project-layout) | Directory structure, configuration files, and deployment modes |
 | [Input](input) | `text.json`, `queries.json`, `prompts.json` — what to ask and who to ask it to |
 | [Running](running) | CLI reference, helper scripts, and troubleshooting |
+| [Desktop GUI](gui) | The `aicr-gui` desktop app — configure, run, and analyse experiments visually |
 | [Output](output) | Output files, manifest columns, scoring algorithm, and interpreting results |
 | [Results viewer](results-viewer) | Hosted Blazor viewer — load local or default manifests |
 | [Methodology](methodology) | Hashing rationale, `system_fingerprint` drift, identity groups |

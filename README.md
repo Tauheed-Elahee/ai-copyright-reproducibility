@@ -1,8 +1,9 @@
 # AI-Copyright Reproducibility Harness
 
-A small console app that drives multiple LLM deployments (Azure AI Foundry and native
-OpenAI-compatible APIs), runs a set of prompts N times across each, and records signed,
-hashed, reproducible evidence for every run. Built to support the Clinical-AI Reproducibility Annex.
+A console app (`aicr`) and desktop GUI (`aicr-gui`) that drive multiple LLM deployments
+(Azure AI Foundry and native OpenAI-compatible APIs), run a set of prompts N times across
+each, and record signed, hashed, reproducible evidence for every run. Built to support
+the Clinical-AI Reproducibility Annex.
 
 ## Layout
 
@@ -17,6 +18,8 @@ hashed, reproducible evidence for every run. Built to support the Clinical-AI Re
 │   │   │   ├── Azure/      AzureModeApi, AzureAgentApiExecutor
 │   │   │   └── Standard/   StandardOpenAIExecutor
 │   │   └── Utils/          HarnessUtils, ScoringUtils, HttpPolicies, Logger
+│   ├── gui/                Avalonia desktop app (aicr-gui)
+│   ├── shared/             types shared between core and viewer
 │   └── viewer/             Blazor WASM results viewer (deployed to /viewer/ on GitHub Pages)
 ├── tests/                  xUnit test project
 ├── scripts/
@@ -24,16 +27,24 @@ hashed, reproducible evidence for every run. Built to support the Clinical-AI Re
 │   ├── run/                run.sh   / run.bat
 │   ├── test/               test.sh  / test.bat
 │   ├── view/               status.sh / status.bat
-│   └── viewer/             update-data.sh / update-data.bat
-├── .github/workflows/      pages.yml — docs + viewer; release.yml — binaries on version tag
+│   ├── viewer/             update-data.sh / update-data.bat
+│   ├── install-*           per-user install scripts (Linux / macOS / Windows)
+│   ├── package-*           .app-bundle and AppImage packaging (shared with CI)
+│   └── generate-icons.sh   regenerate icon assets from src/gui/Assets/logo.svg
+├── .github/workflows/      pages.yml — docs + viewer; release.yml — packages on version tag
 ├── docs/                   GitHub Pages (Just the Docs theme)
 └── *.md                    documentation
 ```
 
 ## Download
 
-Download the binary for your platform from [GitHub Releases](../../releases).  
-Also download `example.project.tar.gz` to use as a starting template.
+Download from [GitHub Releases](../../releases):
+
+- **Desktop app** — `aicr-gui-win-x64.exe` (Windows), `aicr-gui-*.AppImage` (Linux, `chmod +x` first), or `aicr-gui-osx-*.dmg` (macOS, right-click → Open on first launch).
+- **CLI** — `aicr-<platform>` binary for your platform.
+- **`example.project.tar.gz`** — a template project to use as a starting point.
+
+Or build and install from source with the per-platform scripts (`scripts/install-linux.sh`, `scripts/install-macos.sh`, `scripts/install-windows.ps1`); each supports `--uninstall`. See the [Download docs](https://ai-copyright-reproducibility.tauheed-elahee.com/getting-started/download) for details.
 
 ## Quick start
 
@@ -62,7 +73,7 @@ For Azure deployments, run `az login` first with an identity that has the
 
 Full documentation: **[ai-copyright-reproducibility.tauheed-elahee.com](https://ai-copyright-reproducibility.tauheed-elahee.com)**
 
-Covers project layout, configuration, input files, output columns, CLI reference, scripts, logging, and query types.
+Covers project layout, configuration, input files, output columns, CLI reference, the desktop GUI, scripts, logging, and query types.
 
 ## Results viewer
 

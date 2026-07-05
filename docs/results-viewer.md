@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Results viewer
-nav_order: 7
+nav_order: 8
 ---
 
 # Results viewer
@@ -33,7 +33,7 @@ bash scripts/viewer/update-data.sh <project-dir>/output/<timestamp>/manifest.jso
 scripts\viewer\update-data.bat <project-dir>\output\<timestamp>\manifest.json   # Windows
 ```
 
-Then commit `src/viewer/wwwroot/data/manifest.json`. The updated data deploys on the next tagged release.
+Then commit `src/viewer/wwwroot/data/manifest.json`. The updated data deploys on the next push to `main` (the Pages workflow rebuilds the docs site and viewer together).
 
 ## Run the viewer locally
 

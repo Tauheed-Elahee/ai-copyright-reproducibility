@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- aicr app icon: 3x3 heatmap tile, Viridis ramp along the tl->br diagonal -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="#1A2233"/>
+  <g>
+    <rect x="72"  y="72"  width="108" height="108" rx="20" fill="#440154"/>
+    <rect x="202" y="72"  width="108" height="108" rx="20" fill="#365C8D"/>
+    <rect x="332" y="72"  width="108" height="108" rx="20" fill="#4AC16D"/>
+    <rect x="72"  y="202" width="108" height="108" rx="20" fill="#46327E"/>
+    <rect x="202" y="202" width="108" height="108" rx="20" fill="#1FA187"/>
+    <rect x="332" y="202" width="108" height="108" rx="20" fill="#DFE318"/>
+    <rect x="72"  y="332" width="108" height="108" rx="20" fill="#277F8E"/>
+    <rect x="202" y="332" width="108" height="108" rx="20" fill="#A0DA39"/>
+    <rect x="332" y="332" width="108" height="108" rx="20" fill="#FDE725"/>
+  </g>
+</svg>

@@ -11,7 +11,12 @@
     <AssemblyVersion>0.9.0.0</AssemblyVersion>
     <NoWarn>$(NoWarn);OPENAI001</NoWarn>
     <AvaloniaUseCompiledBindings>true</AvaloniaUseCompiledBindings>
+    <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.0.5" />

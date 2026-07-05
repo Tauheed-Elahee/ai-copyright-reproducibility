@@ -8,6 +8,7 @@
         x:DataType="vm:MainViewModel"
         x:Class="AICopyrightReproducibility.Gui.Views.MainWindow"
         Title="{Binding WindowTitle}"
+        Icon="/Assets/icon.png"
         Width="1100" Height="750"
         MinWidth="700" MinHeight="500">
 

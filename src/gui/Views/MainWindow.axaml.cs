@@ -31,6 +31,12 @@ namespace AICopyrightReproducibility.Gui.Views
         {
             InitializeComponent();
             DataContextChanged += OnDataContextChanged;
+
+            // XAML sets a PNG icon because Skia (Linux/macOS) cannot decode ICO;
+            // on Windows the ICO gives crisper 16/24/32px taskbar rendering.
+            if (OperatingSystem.IsWindows())
+                Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(
+                    new Uri("avares://aicr-gui/Assets/icon.ico")));
         }
 
         private void OnDataContextChanged(object? sender, EventArgs e)

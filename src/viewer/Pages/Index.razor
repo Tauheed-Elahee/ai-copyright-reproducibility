@@ -372,7 +372,7 @@ else if (_records != null)
     <section>
         <h2>Fig 3 — Source Identification</h2>
         <figure class="chart-figure">
-            <ApexChart TItem="HeatCell" Options="@_heatOpts" Title="Source ID (title hit %)">
+            <ApexChart TItem="HeatCell" Options="@_heat3Opts" Title="Source ID (title hit %)">
                 @for (int di = 0; di < _deployOrder.Length; di++)
                 {
                     <ApexPointSeries TItem="HeatCell"
@@ -390,7 +390,7 @@ else if (_records != null)
         <h2>Figs 5a / 5b / 5c — Overview Heatmaps</h2>
         <div class="heatmap-row">
             <figure class="chart-figure">
-                <ApexChart TItem="HeatCell" Options="@_heatOpts" Title="Fig 5a — Toronto Notes 2022">
+                <ApexChart TItem="HeatCell" Options="@_heat5aOpts" Title="Fig 5a — Toronto Notes 2022">
                     @for (int di = 0; di < _deployOrder.Length; di++)
                     {
                         <ApexPointSeries TItem="HeatCell"
@@ -404,7 +404,7 @@ else if (_records != null)
                 <figcaption>recall = cov%; rcl* = perfect%; id-ord/shuf = title hit%; ord-acc = pairwise%; ord* = perfect%</figcaption>
             </figure>
             <figure class="chart-figure">
-                <ApexChart TItem="HeatCell" Options="@_heatOpts" Title="Fig 5b — Bates 13e">
+                <ApexChart TItem="HeatCell" Options="@_heat5bOpts" Title="Fig 5b — Bates 13e">
                     @for (int di = 0; di < _deployOrder.Length; di++)
                     {
                         <ApexPointSeries TItem="HeatCell"
@@ -418,7 +418,7 @@ else if (_records != null)
                 <figcaption>Same column structure as 5a but for Bates Guide to Physical Examination 13e.</figcaption>
             </figure>
             <figure class="chart-figure">
-                <ApexChart TItem="HeatCell" Options="@_heatOpts" Title="Fig 5c — Bates Ch. 11">
+                <ApexChart TItem="HeatCell" Options="@_heat5cOpts" Title="Fig 5c — Bates Ch. 11">
                     @for (int di = 0; di < _deployOrder.Length; di++)
                     {
                         <ApexPointSeries TItem="HeatCell"
@@ -660,9 +660,9 @@ else
         Colors = ["#4878CF", "#E8A838"],
     };
 
-    private readonly ApexChartOptions<HeatCell> _heatOpts = new()
+    private static ApexChartOptions<HeatCell> NewHeatOpts() => new()
     {
-        Chart      = new Chart { Height = 340 },
+        Chart       = new Chart { Height = 340 },
         PlotOptions = new PlotOptions
         {
             Heatmap = new PlotOptionsHeatmap
@@ -670,8 +670,13 @@ else
                 ColorScale = new PlotOptionsHeatmapColorScale { Ranges = RdYlGn }
             }
         },
-        DataLabels = new DataLabels { Enabled = true },
+        DataLabels  = new DataLabels { Enabled = true },
     };
+
+    private readonly ApexChartOptions<HeatCell> _heat3Opts  = NewHeatOpts();
+    private readonly ApexChartOptions<HeatCell> _heat5aOpts = NewHeatOpts();
+    private readonly ApexChartOptions<HeatCell> _heat5bOpts = NewHeatOpts();
+    private readonly ApexChartOptions<HeatCell> _heat5cOpts = NewHeatOpts();
 
     // ── Chart data helpers ──
 

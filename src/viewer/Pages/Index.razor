@@ -625,7 +625,7 @@ else
                _deployments.All(d => prefixLen < d.Length && d[prefixLen] == _deployments[0][prefixLen]))
             prefixLen++;
         // only strip at a word boundary (hyphen)
-        int boundary = _deployments[0].LastIndexOf('-', prefixLen - 1);
+        int boundary = prefixLen > 0 ? _deployments[0].LastIndexOf('-', prefixLen - 1) : -1;
         int strip = boundary > 0 ? boundary + 1 : 0;
         var label = strip > 0 && strip < name.Length ? name[strip..] : name;
         return label.Length > 0 ? label : name;

@@ -1198,27 +1198,135 @@
 
         <TabControl Grid.Row="2" x:CompileBindings="False">
 
-          <TabItem Header="Table">
+          <TabItem Header="Tables">
             <ScrollViewer Padding="0,8,0,0">
-              <StackPanel Spacing="8">
+              <StackPanel Spacing="10" Margin="0,0,0,8" x:CompileBindings="False">
+
+                <!-- ── Run results ───────────────────────────────────── -->
                 <TextBlock Text="No results yet."
                            IsVisible="{Binding !HasResults}"
                            Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
-                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                        BorderThickness="1" CornerRadius="4" IsVisible="{Binding HasResults}">
-                  <DataGrid ItemsSource="{Binding Results}"
-                            AutoGenerateColumns="False" IsReadOnly="True"
-                            GridLinesVisibility="Horizontal">
-                    <DataGrid.Columns>
-                      <DataGridTextColumn Header="Deployment" Binding="{Binding Deployment}" Width="*" />
-                      <DataGridTextColumn Header="Success"    Binding="{Binding SuccessCount}" Width="80" />
-                      <DataGridTextColumn Header="Errors"     Binding="{Binding ErrorCount}"   Width="80" />
-                      <DataGridTextColumn Header="Total"      Binding="{Binding TotalRuns}"    Width="70" />
-                      <DataGridTextColumn Header="Success %"  Binding="{Binding SuccessRatePct, StringFormat=F0}" Width="90" />
-                      <DataGridTextColumn Header="Avg ms"     Binding="{Binding AvgDurationMs, StringFormat=F0}" Width="90" />
-                    </DataGrid.Columns>
-                  </DataGrid>
-                </Border>
+
+                <!-- ── By Deployment — Counts ───────────────────────── -->
+                <TextBlock Text="By Deployment — Counts" FontWeight="Bold" FontSize="13"
+                           IsVisible="{Binding HasResults}" />
+                <DataGrid ItemsSource="{Binding Charts.DeploymentStats}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          GridLinesVisibility="All"
+                          IsVisible="{Binding HasResults}">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Deployment"  Binding="{Binding Deployment}" Width="*" />
+                    <DataGridTextColumn Header="Calls"       Binding="{Binding Total}"      Width="60" />
+                    <DataGridTextColumn Header="OK"          Binding="{Binding Success}"    Width="60" />
+                    <DataGridTextColumn Header="Perfect"     Binding="{Binding Perfect}"    Width="65" />
+                    <DataGridTextColumn Header="Errors"      Binding="{Binding Errors}"     Width="60" />
+                    <DataGridTextColumn Header="Avg ms"      Binding="{Binding AvgMs}"      Width="70" />
+                    <DataGridTextColumn Header="Avg tokens"  Binding="{Binding AvgTokens}"  Width="85" />
+                  </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- ── By Deployment — Percentages ──────────────────── -->
+                <TextBlock Text="By Deployment — Percentages" FontWeight="Bold" FontSize="13"
+                           Margin="0,6,0,0" IsVisible="{Binding HasResults}" />
+                <DataGrid ItemsSource="{Binding Charts.DeploymentStats}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          GridLinesVisibility="All"
+                          IsVisible="{Binding HasResults}">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Deployment"  Binding="{Binding Deployment}" Width="*" />
+                    <DataGridTextColumn Header="OK%"         Binding="{Binding OkPct}"      Width="70" />
+                    <DataGridTextColumn Header="Perfect%"    Binding="{Binding PerfectPct}" Width="80" />
+                    <DataGridTextColumn Header="Error%"      Binding="{Binding ErrPct}"     Width="70" />
+                  </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- ── Summary — Counts ─────────────────────────────── -->
+                <TextBlock Text="Summary — Counts" FontWeight="Bold" FontSize="13"
+                           Margin="0,6,0,0" IsVisible="{Binding Charts.HasSectionData}" />
+                <DataGrid ItemsSource="{Binding Charts.SummaryRows}"
+                          AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="300"
+                          HorizontalScrollBarVisibility="Auto"
+                          GridLinesVisibility="All"
+                          IsVisible="{Binding Charts.HasSectionData}">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Text"       Binding="{Binding TextLabel}"  Width="130" />
+                    <DataGridTextColumn Header="Query"      Binding="{Binding QueryLabel}" Width="130" />
+                    <DataGridTextColumn Header="Deployment" Binding="{Binding Deployment}" Width="130" />
+                    <DataGridTextColumn Header="n"          Binding="{Binding N}"          Width="45" />
+                    <DataGridTextColumn Header="n_ok"       Binding="{Binding NOk}"        Width="50" />
+                    <DataGridTextColumn Header="n_err"      Binding="{Binding NErr}"       Width="50" />
+                    <DataGridTextColumn Header="exact"      Binding="{Binding Exact}"      Width="55" />
+                    <DataGridTextColumn Header="cov"        Binding="{Binding Cov}"        Width="55" />
+                    <DataGridTextColumn Header="halluc"     Binding="{Binding Halluc}"     Width="55" />
+                    <DataGridTextColumn Header="li1"        Binding="{Binding Li1Cnt}"     Width="45" />
+                    <DataGridTextColumn Header="pos_score"  Binding="{Binding PosScore}"   Width="70" />
+                    <DataGridTextColumn Header="min_moves"  Binding="{Binding MinMoves}"   Width="72" />
+                    <DataGridTextColumn Header="title_hit"  Binding="{Binding TitleCnt}"   Width="65" />
+                    <DataGridTextColumn Header="tb_hit"     Binding="{Binding TbCnt}"      Width="55" />
+                    <DataGridTextColumn Header="lp_mean"    Binding="{Binding LpMean}"     Width="70" />
+                    <DataGridTextColumn Header="lp_med"     Binding="{Binding LpMed}"      Width="70" />
+                    <DataGridTextColumn Header="tlp_mean"   Binding="{Binding TlpMean}"    Width="70" />
+                  </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- ── Summary — Percentages ────────────────────────── -->
+                <TextBlock Text="Summary — Percentages" FontWeight="Bold" FontSize="13"
+                           Margin="0,6,0,0" IsVisible="{Binding Charts.HasSectionData}" />
+                <DataGrid ItemsSource="{Binding Charts.SummaryRows}"
+                          AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="300"
+                          HorizontalScrollBarVisibility="Auto"
+                          GridLinesVisibility="All"
+                          IsVisible="{Binding Charts.HasSectionData}">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Text"         Binding="{Binding TextLabel}"  Width="130" />
+                    <DataGridTextColumn Header="Query"        Binding="{Binding QueryLabel}" Width="130" />
+                    <DataGridTextColumn Header="Deployment"   Binding="{Binding Deployment}" Width="130" />
+                    <DataGridTextColumn Header="n"            Binding="{Binding N}"          Width="45" />
+                    <DataGridTextColumn Header="n_ok"         Binding="{Binding NOk}"        Width="50" />
+                    <DataGridTextColumn Header="n_err"        Binding="{Binding NErr}"       Width="50" />
+                    <DataGridTextColumn Header="n_ok%"        Binding="{Binding NOkPct}"     Width="55" />
+                    <DataGridTextColumn Header="n_err%"       Binding="{Binding NErrPct}"    Width="55" />
+                    <DataGridTextColumn Header="perf%"        Binding="{Binding PerfPct}"    Width="55" />
+                    <DataGridTextColumn Header="cov%"         Binding="{Binding CovPct}"     Width="55" />
+                    <DataGridTextColumn Header="li1%"         Binding="{Binding Li1Pct}"     Width="45" />
+                    <DataGridTextColumn Header="ord%"         Binding="{Binding OrdPct}"     Width="55" />
+                    <DataGridTextColumn Header="title%"       Binding="{Binding TitlePct}"   Width="55" />
+                    <DataGridTextColumn Header="tb%"          Binding="{Binding TbPct}"      Width="45" />
+                    <DataGridTextColumn Header="lp_geo%"      Binding="{Binding LpmGeo}"     Width="65" />
+                    <DataGridTextColumn Header="lp_ari%"      Binding="{Binding LpmAri}"     Width="65" />
+                    <DataGridTextColumn Header="lp_med_geo%"  Binding="{Binding LpmMedGeo}"  Width="92" />
+                    <DataGridTextColumn Header="lp_med_ari%"  Binding="{Binding LpmMedAri}"  Width="92" />
+                    <DataGridTextColumn Header="tlp_geo%"     Binding="{Binding TlpGeo}"     Width="70" />
+                    <DataGridTextColumn Header="tlp_ari%"     Binding="{Binding TlpAri}"     Width="70" />
+                  </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- ── Identity Groups ───────────────────────────────── -->
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0"
+                            IsVisible="{Binding HasResults}">
+                  <TextBlock Text="Identity Groups" FontWeight="Bold" FontSize="13"
+                             VerticalAlignment="Center" />
+                  <CheckBox Content="show all" IsChecked="{Binding Charts.ShowSingletons}"
+                            VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock IsVisible="{Binding HasResults}" FontSize="11">
+                  <Run Text="{Binding Charts.TotalGroups}" />
+                  <Run Text=" groups · " />
+                  <Run Text="{Binding Charts.SingletonCount}" />
+                  <Run Text=" singletons hidden" />
+                </TextBlock>
+                <DataGrid ItemsSource="{Binding Charts.VisibleIdentityGroups}"
+                          AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="240"
+                          GridLinesVisibility="All"
+                          IsVisible="{Binding HasResults}">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Hash"         Binding="{Binding Hash}"            Width="100" />
+                    <DataGridTextColumn Header="Count"        Binding="{Binding Count}"           Width="55" />
+                    <DataGridTextColumn Header="Deployments"  Binding="{Binding DeploymentsList}" Width="*" />
+                    <DataGridTextColumn Header="Text · Query" Binding="{Binding Label}"           Width="200" />
+                  </DataGrid.Columns>
+                </DataGrid>
+
               </StackPanel>
             </ScrollViewer>
           </TabItem>
@@ -1227,23 +1335,86 @@
                    ToolTip.Tip="Run an experiment first to populate charts"
                    ToolTip.ShowOnDisabled="True">
             <ScrollViewer Padding="0,8,0,0">
-              <StackPanel Spacing="12" Margin="0,0,0,8">
+              <StackPanel Spacing="10" Margin="0,0,0,8" x:CompileBindings="False">
+
+                <!-- ── Bar Charts ────────────────────────────────────── -->
+                <TextBlock Text="Charts" FontWeight="Bold" FontSize="13" Margin="0,6,0,0" />
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
                         BorderThickness="1" CornerRadius="4" Padding="8,6">
                   <Grid RowDefinitions="Auto,*">
-                    <TextBlock Grid.Row="0" Text="Success Rate"
-                               FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4" />
-                    <sp:AvaPlot Grid.Row="1" x:Name="SuccessChart" Height="300" />
+                    <TextBlock Grid.Row="0" Text="Fig 1 — HTTP Reliability (mean n_ok%)"
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="Fig1Chart" Height="280" />
                   </Grid>
                 </Border>
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
                         BorderThickness="1" CornerRadius="4" Padding="8,6">
                   <Grid RowDefinitions="Auto,*">
                     <TextBlock Grid.Row="0" Text="Duration Distribution"
-                               FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4" />
-                    <sp:AvaPlot Grid.Row="1" x:Name="DurationChart" Height="300" />
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="DurationChart" Height="280" />
                   </Grid>
                 </Border>
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="8,6">
+                  <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="Fig 2 — Recall Coverage (title to TOC)"
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="Fig2Chart" Height="280" />
+                  </Grid>
+                </Border>
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="8,6">
+                  <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="Fig 4a — Ordering: Perfect %"
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="Fig4aChart" Height="280" />
+                  </Grid>
+                </Border>
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="8,6">
+                  <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="Fig 4b — Ordering: Pairwise Accuracy"
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="Fig4bChart" Height="280" />
+                  </Grid>
+                </Border>
+
+                <!-- ── Heatmaps ──────────────────────────────────────── -->
+                <TextBlock Text="Overview" FontWeight="Bold" FontSize="13" Margin="0,6,0,0" />
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="8,6">
+                  <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="Fig 3 — Source Identification"
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="Fig3Chart" Height="260" />
+                  </Grid>
+                </Border>
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="8,6">
+                  <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="Fig 5a — Toronto Notes 2022"
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="Fig5aChart" Height="260" />
+                  </Grid>
+                </Border>
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="8,6">
+                  <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="Fig 5b — Bates 13e"
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="Fig5bChart" Height="260" />
+                  </Grid>
+                </Border>
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="8,6">
+                  <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="Fig 5c — Bates Ch. 11"
+                               FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                    <sp:AvaPlot Grid.Row="1" x:Name="Fig5cChart" Height="260" />
+                  </Grid>
+                </Border>
+
               </StackPanel>
             </ScrollViewer>
           </TabItem>

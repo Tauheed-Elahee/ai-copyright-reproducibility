@@ -51,7 +51,8 @@ namespace AICopyrightReproducibility.Gui.ViewModels
 
         private readonly List<LogLine> _allLogLines = new();
 
-        private List<DeploymentResultRow> _currentRunResults    = new();
+        private List<DeploymentResultRow> _currentRunResults  = new();
+        private List<RunRecord>           _currentRunRecords  = new();
         private string?                   _currentRunOutputDir;
         private RunOption?                _selectedRunOption;
 
@@ -273,12 +274,12 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 {
                     OutputDir = _currentRunOutputDir;
                     foreach (var row in _currentRunResults) Results.Add(row);
-                    Charts.LoadFrom(_currentRunResults);
+                    Charts.LoadFrom(_currentRunRecords);
                 }
                 else
                 {
                     OutputDir = value.OutputDirectory;
-                    Charts.LoadFrom(System.Array.Empty<DeploymentResultRow>());
+                    Charts.LoadFrom(new System.Collections.Generic.List<RunRecord>());
                     _ = LoadHistoricalRunAsync(value.OutputDirectory!);
                 }
             }
@@ -616,6 +617,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 Inputs = inputsVm;
 
                 _currentRunResults   = new List<DeploymentResultRow>();
+                _currentRunRecords   = new List<RunRecord>();
                 _currentRunOutputDir = null;
                 AvailableRuns.Clear();
                 AvailableRuns.Add(new RunOption("Current run", null));
@@ -758,11 +760,12 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                     await Dispatcher.UIThread.InvokeAsync(() =>
                     {
                         _currentRunResults   = rows;
+                        _currentRunRecords   = records;
                         _currentRunOutputDir = resolvedOutDir;
                         AvailableRuns.Insert(1, new RunOption(FormatStamp(stamp), resolvedOutDir));
 
                         foreach (var row in rows) Results.Add(row);
-                        Charts.LoadFrom(rows);
+                        Charts.LoadFrom(records);
                         OutputDir        = resolvedOutDir;
                         CurrentOperation = null;
                         State            = RunState.Completed;
@@ -952,12 +955,12 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                 string manifestPath = System.IO.Path.Combine(outDir, "manifest.json");
                 if (!File.Exists(manifestPath)) return;
 
-                var rows = await Task.Run(() =>
+                var (rows, rawRecords) = await Task.Run(() =>
                 {
                     var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                    var records = JsonSerializer.Deserialize<List<RunRecord>>(
+                    var recs = JsonSerializer.Deserialize<List<RunRecord>>(
                         File.ReadAllText(manifestPath), opts) ?? new();
-                    return records
+                    var r = recs
                         .GroupBy(r => r.Deployment)
                         .Select(g => new DeploymentResultRow
                         {
@@ -969,6 +972,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                         })
                         .OrderBy(r => r.Deployment)
                         .ToList();
+                    return (r, recs);
                 });
 
                 await Dispatcher.UIThread.InvokeAsync(() =>
@@ -977,7 +981,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
                     {
                         Results.Clear();
                         foreach (var row in rows) Results.Add(row);
-                        Charts.LoadFrom(rows);
+                        Charts.LoadFrom(rawRecords);
                     }
                 });
             }

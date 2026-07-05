@@ -73,7 +73,11 @@ namespace AICopyrightReproducibility.Gui.ViewModels
         public string ProjectDir
         {
             get => _projectDir;
-            set => this.RaiseAndSetIfChanged(ref _projectDir, value);
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _projectDir, value);
+                this.RaisePropertyChanged(nameof(WindowTitle));
+            }
         }
 
         public LoadedProjectSummary? Summary
@@ -83,6 +87,7 @@ namespace AICopyrightReproducibility.Gui.ViewModels
             {
                 this.RaiseAndSetIfChanged(ref _summary, value);
                 this.RaisePropertyChanged(nameof(HasProject));
+                this.RaisePropertyChanged(nameof(WindowTitle));
             }
         }
 
@@ -249,13 +254,30 @@ namespace AICopyrightReproducibility.Gui.ViewModels
             }
         }
 
-        public string WindowTitle => _state switch
+        public string WindowTitle
         {
-            RunState.Running   => $"aicr — {(_progressTotal > 0 ? 100 * _progressCompleted / _progressTotal : 0)}% ({_progressCompleted}/{_progressTotal})",
-            RunState.Completed => "aicr — Run complete",
-            RunState.Failed    => "aicr — Run failed",
-            _                  => "aicr — AI Copyright Reproducibility"
-        };
+            get
+            {
+                string? project = Summary is null
+                    ? null
+                    : string.IsNullOrWhiteSpace(Summary.ProjectName)
+                        ? Path.GetFileName(Path.TrimEndingDirectorySeparator(ProjectDir))
+                        : Summary.ProjectName;
+
+                string? status = _state switch
+                {
+                    RunState.Running   => $"{(_progressTotal > 0 ? 100 * _progressCompleted / _progressTotal : 0)}% ({_progressCompleted}/{_progressTotal})",
+                    RunState.Completed => "Run complete",
+                    RunState.Failed    => "Run failed",
+                    _                  => null
+                };
+
+                if (project is null && status is null)
+                    return "aicr — AI Copyright Reproducibility";
+
+                return string.Join(" — ", new[] { project, status, "aicr" }.Where(p => p is not null));
+            }
+        }
 
         public ObservableCollection<LogLine>             LogLines       { get; } = new();
         public ObservableCollection<DeploymentResultRow> Results        { get; } = new();

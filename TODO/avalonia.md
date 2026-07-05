@@ -96,7 +96,7 @@ The extra writer receives timestamped lines at all levels (same as `_sysFile`).
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <AssemblyName>aicr-gui</AssemblyName>
     <Version>0.9.0</Version>

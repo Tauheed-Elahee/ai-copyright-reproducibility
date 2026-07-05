@@ -32,7 +32,7 @@ Embeds a small HTTP server; the user opens `http://localhost:PORT` in their brow
 
 | Dimension | Detail |
 |---|---|
-| **Library** | `Microsoft.AspNetCore` (already in the .NET runtime for net8.0) |
+| **Library** | `Microsoft.AspNetCore` (already in the .NET runtime for net10.0) |
 | **Cross-platform** | Yes |
 | **Binary size impact** | Medium (+~5–8 MB self-contained) |
 | **Deployment change** | Harness opens a browser tab on startup (or prints the URL); user must not kill it before the run finishes |

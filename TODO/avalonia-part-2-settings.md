@@ -96,7 +96,7 @@ Replace the top-level `<Grid>` with a `<TabControl>` containing two `<TabItem>`s
 
 - Overload ambiguity with `WhenAnyValue(x => x.Prop, p => p != null)` — use `.Select()` instead: `this.WhenAnyValue(x => x.ExperimentFilePath).Select(p => p != null)`
 - `using System.Reactive.Linq` required in both `ExperimentSettingsViewModel.cs` and `MainViewModel.cs`
-- `new JsonSerializerOptions(existingOptions)` copy constructor requires .NET 8 (fine — project targets net8.0)
+- `new JsonSerializerOptions(existingOptions)` copy constructor requires .NET 8 (fine — project targets net10.0)
 
 ---
 

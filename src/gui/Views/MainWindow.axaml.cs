@@ -365,7 +365,7 @@ namespace AICopyrightReproducibility.Gui.Views
                 plot.Add.ColorBar(hm, ScottPlot.Edge.Right);
 
                 double[] xPos = Enumerable.Range(0, nCols).Select(i => (double)i).ToArray();
-                double[] yPos = Enumerable.Range(0, nRows).Select(i => (double)i).ToArray();
+                double[] yPos = Enumerable.Range(0, nRows).Select(i => (double)(nRows - 1 - i)).ToArray();
                 plot.Axes.Bottom.SetTicks(xPos, colLabels);
                 plot.Axes.Left.SetTicks(yPos, charts.DeployLabels);
                 plot.Title(title);

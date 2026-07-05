@@ -373,11 +373,11 @@ else if (_records != null)
         <h2>Fig 3 — Source Identification</h2>
         <figure class="chart-figure">
             <ApexChart TItem="HeatCell" Options="@_heatOpts" Title="Source ID (title hit %)">
-                @for (int di = 0; di < DeployOrder.Length; di++)
+                @for (int di = 0; di < _deployOrder.Length; di++)
                 {
                     <ApexPointSeries TItem="HeatCell"
-                        Items="@GetFig3Cells(DeployOrder[di])"
-                        Name="@DeployLabels[di]"
+                        Items="@GetFig3Cells(_deployOrder[di])"
+                        Name="@_deployLabels[di]"
                         SeriesType="SeriesType.Heatmap"
                         XValue="@(e => e.ColLabel)"
                         YValue="@(e => (decimal)e.Value)" />
@@ -391,11 +391,11 @@ else if (_records != null)
         <div class="heatmap-row">
             <figure class="chart-figure">
                 <ApexChart TItem="HeatCell" Options="@_heatOpts" Title="Fig 5a — Toronto Notes 2022">
-                    @for (int di = 0; di < DeployOrder.Length; di++)
+                    @for (int di = 0; di < _deployOrder.Length; di++)
                     {
                         <ApexPointSeries TItem="HeatCell"
-                            Items="@GetFig5aCells(DeployOrder[di])"
-                            Name="@DeployLabels[di]"
+                            Items="@GetFig5aCells(_deployOrder[di])"
+                            Name="@_deployLabels[di]"
                             SeriesType="SeriesType.Heatmap"
                             XValue="@(e => e.ColLabel)"
                             YValue="@(e => (decimal)e.Value)" />
@@ -405,11 +405,11 @@ else if (_records != null)
             </figure>
             <figure class="chart-figure">
                 <ApexChart TItem="HeatCell" Options="@_heatOpts" Title="Fig 5b — Bates 13e">
-                    @for (int di = 0; di < DeployOrder.Length; di++)
+                    @for (int di = 0; di < _deployOrder.Length; di++)
                     {
                         <ApexPointSeries TItem="HeatCell"
-                            Items="@GetFig5bCells(DeployOrder[di])"
-                            Name="@DeployLabels[di]"
+                            Items="@GetFig5bCells(_deployOrder[di])"
+                            Name="@_deployLabels[di]"
                             SeriesType="SeriesType.Heatmap"
                             XValue="@(e => e.ColLabel)"
                             YValue="@(e => (decimal)e.Value)" />
@@ -419,11 +419,11 @@ else if (_records != null)
             </figure>
             <figure class="chart-figure">
                 <ApexChart TItem="HeatCell" Options="@_heatOpts" Title="Fig 5c — Bates Ch. 11">
-                    @for (int di = 0; di < DeployOrder.Length; di++)
+                    @for (int di = 0; di < _deployOrder.Length; di++)
                     {
                         <ApexPointSeries TItem="HeatCell"
-                            Items="@GetFig5cCells(DeployOrder[di])"
-                            Name="@DeployLabels[di]"
+                            Items="@GetFig5cCells(_deployOrder[di])"
+                            Name="@_deployLabels[di]"
                             SeriesType="SeriesType.Heatmap"
                             XValue="@(e => e.ColLabel)"
                             YValue="@(e => (decimal)e.Value)" />
@@ -469,11 +469,11 @@ else
     private static readonly JsonSerializerOptions _jsonOpts =
         new() { PropertyNameCaseInsensitive = true };
 
-    private static readonly string[] DeployOrder =
-        ["deepseek-model","deepseek-agent","deepseek-native",
-         "deepseek-native-t1","gpt-oss-model","gpt-oss-agent"];
-    private static readonly string[] DeployLabels =
-        ["ds-model","ds-agent","ds-native","ds-native-t1","gpt-model","gpt-agent"];
+    private static readonly string[] _chartPalette =
+        ["#6699CC","#CC4444","#4CAF50","#FF9800","#9C27B0","#00BCD4","#795548","#607D8B"];
+
+    private string[] _deployOrder  = [];
+    private string[] _deployLabels = [];
 
     private static readonly List<PlotOptionsHeatmapColorScaleRange> RdYlGn =
     [
@@ -617,13 +617,27 @@ else
     private double Pct(string text, string query, string deploy, Func<ChartRow, double> f)
         => _chartLookup.TryGetValue((text, query, deploy), out var r) ? f(r) : 0.0;
 
+    private string StripCommonPrefix(string name)
+    {
+        if (_deployments.Count <= 1) return name;
+        int prefixLen = 0;
+        while (prefixLen < _deployments[0].Length &&
+               _deployments.All(d => prefixLen < d.Length && d[prefixLen] == _deployments[0][prefixLen]))
+            prefixLen++;
+        // only strip at a word boundary (hyphen)
+        int boundary = _deployments[0].LastIndexOf('-', prefixLen - 1);
+        int strip = boundary > 0 ? boundary + 1 : 0;
+        var label = strip > 0 && strip < name.Length ? name[strip..] : name;
+        return label.Length > 0 ? label : name;
+    }
+
     // ── Chart options (instantiated once, referenced from markup) ──
 
     private readonly ApexChartOptions<BarPoint> _fig1Opts = new()
     {
         Chart       = new Chart { Height = 280 },
         PlotOptions = new PlotOptions { Bar = new PlotOptionsBar { Horizontal = true, Distributed = true } },
-        Colors      = DeployOrder.Select(d => d == "deepseek-agent" ? "#CC4444" : "#6699CC").ToList(),
+        Colors      = [],
         Legend      = new Legend { Show = false },
         DataLabels  = new DataLabels { Enabled = true },
     };
@@ -662,15 +676,15 @@ else
     // ── Chart data helpers ──
 
     private List<BarPoint> GetFig1Data() =>
-        DeployOrder.Select((d, i) =>
+        _deployOrder.Select((d, i) =>
         {
             var vals = _chartLookup.Where(kv => kv.Key.Deploy == d)
                                     .Select(kv => kv.Value.NOkPct).ToList();
-            return new BarPoint(DeployLabels[i], vals.Count > 0 ? vals.Average() : 0);
+            return new BarPoint(_deployLabels[i], vals.Count > 0 ? vals.Average() : 0);
         }).ToList();
 
     private List<BarPoint> GetBarData(string text, string query, Func<ChartRow, double> metric) =>
-        DeployLabels.Zip(DeployOrder, (lbl, dep) => new BarPoint(lbl, Pct(text, query, dep, metric))).ToList();
+        _deployLabels.Zip(_deployOrder, (lbl, dep) => new BarPoint(lbl, Pct(text, query, dep, metric))).ToList();
 
     private List<HeatCell> GetFig3Cells(string deploy) =>
     [
@@ -718,6 +732,8 @@ else
         _loadedExample    = null;
         _runLabel         = "";
         _deployments      = new();
+        _deployOrder      = [];
+        _deployLabels     = [];
         _successCount     = 0;
         _errorCount       = 0;
         _summaryRows      = new();
@@ -735,6 +751,9 @@ else
     {
         _runLabel     = records[0].TimestampUtc.ToString("o");
         _deployments  = records.Select(r => r.Deployment).Distinct().OrderBy(d => d).ToList();
+        _deployOrder  = [.. _deployments];
+        _deployLabels = [.. _deployments.Select(StripCommonPrefix)];
+        _fig1Opts.Colors = _deployOrder.Select((_, i) => _chartPalette[i % _chartPalette.Length]).ToList();
         _successCount = records.Count(r => r.Status == 200);
         _errorCount   = records.Count(r => r.Error != null || r.Status != 200);
 

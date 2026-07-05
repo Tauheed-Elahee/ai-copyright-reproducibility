@@ -1,3 +1,11 @@
+// Separator line above the external links (Open Viewer) at the bottom of
+// the nav sidebar, set in _config.yml under nav_external_links.
+#site-nav > .nav-list:has(> .nav-list-item.external) {
+  border-top: 1px solid $border-color;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+
 // System-preference dark mode.
 // Base theme is light (color_scheme: light in _config.yml).
 // When the OS is set to dark, all structural and syntax colours are overridden here.
@@ -82,6 +90,8 @@
   }
 
   .nav-category { border-bottom-color: #44434d; }
+
+  #site-nav > .nav-list:has(> .nav-list-item.external) { border-top-color: #44434d; }
 
   .nav-list.nav-category-list > .nav-list-item > .nav-list > .nav-list-item > .nav-list-link,
   .nav-list.nav-category-list > .nav-list-item > .nav-list > .nav-list-item > .nav-list-expander {

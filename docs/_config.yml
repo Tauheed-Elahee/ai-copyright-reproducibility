@@ -12,6 +12,12 @@ aux_links:
   GitHub:
     - https://github.com/Tauheed-Elahee/AI-Copyright-Reproducibility
 
+# Rendered at the bottom of the nav sidebar, after the page list;
+# the separator line above it is styled in _sass/custom/custom.scss.
+nav_external_links:
+  - title: Open Viewer
+    url: /viewer/
+
 plugins:
   - jekyll-seo-tag
   - jekyll-include-cache

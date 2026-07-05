@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*.*.*'
+  workflow_dispatch:  # build packages without publishing a release
 
 jobs:
   test:
@@ -29,19 +30,17 @@ jobs:
           - rid: linux-x64
             os: ubuntu-latest
             binary: aicr
-            gui_binary: aicr-gui
+            appimage_arch: x86_64
           - rid: linux-arm64
             os: ubuntu-latest
             binary: aicr
-            gui_binary: aicr-gui
+            appimage_arch: aarch64
           - rid: osx-x64
             os: macos-latest
             binary: aicr
-            gui_binary: aicr-gui
           - rid: osx-arm64
             os: macos-latest
             binary: aicr
-            gui_binary: aicr-gui
           - rid: win-x64
             os: windows-latest
             binary: aicr.exe
@@ -72,6 +71,22 @@ jobs:
           -p:PublishSingleFile=true
           -o dist/${{ matrix.rid }}/gui
 
+      - name: Package AppImage
+        if: matrix.appimage_arch
+        run: >
+          scripts/package-appimage.sh ${{ matrix.appimage_arch }}
+          dist/${{ matrix.rid }}/gui
+          dist/aicr-gui-${{ matrix.appimage_arch }}.AppImage
+
+      - name: Package DMG
+        if: startsWith(matrix.rid, 'osx')
+        run: |
+          scripts/package-macos-app.sh dist/${{ matrix.rid }}/gui dist/dmg
+          ln -s /Applications dist/dmg/Applications
+          hdiutil create -volname "AI Copyright Reproducibility" \
+            -srcfolder dist/dmg -format UDZO \
+            dist/aicr-gui-${{ matrix.rid }}.dmg
+
       - name: Upload CLI binary
         uses: actions/upload-artifact@v7
         with:
@@ -79,14 +94,30 @@ jobs:
           path: dist/${{ matrix.rid }}/cli/${{ matrix.binary }}
 
       - name: Upload GUI binary
+        if: matrix.gui_binary
         uses: actions/upload-artifact@v7
         with:
           name: aicr-gui-${{ matrix.rid }}
           path: dist/${{ matrix.rid }}/gui/${{ matrix.gui_binary }}
 
+      - name: Upload AppImage
+        if: matrix.appimage_arch
+        uses: actions/upload-artifact@v7
+        with:
+          name: aicr-gui-${{ matrix.rid }}
+          path: dist/aicr-gui-${{ matrix.appimage_arch }}.AppImage
+
+      - name: Upload DMG
+        if: startsWith(matrix.rid, 'osx')
+        uses: actions/upload-artifact@v7
+        with:
+          name: aicr-gui-${{ matrix.rid }}
+          path: dist/aicr-gui-${{ matrix.rid }}.dmg
+
   release:
     name: Create release
     needs: build
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -106,7 +137,6 @@ jobs:
         run: |
           for rid in linux-x64 linux-arm64 osx-x64 osx-arm64; do
             mv artifacts/aicr-$rid/aicr artifacts/aicr-$rid/aicr-$rid
-            mv artifacts/aicr-gui-$rid/aicr-gui artifacts/aicr-gui-$rid/aicr-gui-$rid
           done
           mv artifacts/aicr-win-x64/aicr.exe artifacts/aicr-win-x64/aicr-win-x64.exe
           mv artifacts/aicr-gui-win-x64/aicr-gui.exe artifacts/aicr-gui-win-x64/aicr-gui-win-x64.exe
@@ -120,10 +150,10 @@ jobs:
             artifacts/aicr-osx-x64/aicr-osx-x64
             artifacts/aicr-osx-arm64/aicr-osx-arm64
             artifacts/aicr-win-x64/aicr-win-x64.exe
-            artifacts/aicr-gui-linux-x64/aicr-gui-linux-x64
-            artifacts/aicr-gui-linux-arm64/aicr-gui-linux-arm64
-            artifacts/aicr-gui-osx-x64/aicr-gui-osx-x64
-            artifacts/aicr-gui-osx-arm64/aicr-gui-osx-arm64
             artifacts/aicr-gui-win-x64/aicr-gui-win-x64.exe
+            artifacts/aicr-gui-linux-x64/aicr-gui-x86_64.AppImage
+            artifacts/aicr-gui-linux-arm64/aicr-gui-aarch64.AppImage
+            artifacts/aicr-gui-osx-x64/aicr-gui-osx-x64.dmg
+            artifacts/aicr-gui-osx-arm64/aicr-gui-osx-arm64.dmg
             artifacts/example.project.tar.gz
           generate_release_notes: true

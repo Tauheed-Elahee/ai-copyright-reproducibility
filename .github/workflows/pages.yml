@@ -58,9 +58,6 @@ jobs:
       - name: Merge viewer into site
         run: sudo mkdir -p _site/viewer && sudo cp -r dist/viewer/wwwroot/. _site/viewer/
 
-      - name: Disable Jekyll processing on artifact
-        run: sudo touch _site/.nojekyll
-
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5

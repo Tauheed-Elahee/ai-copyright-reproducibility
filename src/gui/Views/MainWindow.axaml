@@ -1517,6 +1517,13 @@
         <HyperlinkButton NavigateUri="https://ai-copyright-reproducibility.tauheed-elahee.com/"
                          Content="https://ai-copyright-reproducibility.tauheed-elahee.com/"
                          Padding="0" />
+
+        <TextBlock Text="Online Results Viewer" FontWeight="SemiBold" FontSize="15" Margin="0,8,0,0" />
+        <TextBlock TextWrapping="Wrap"
+                   Text="Published experiment results can be explored in the browser without installing anything — summary tables, charts and heatmaps rendered from the recorded run data." />
+        <HyperlinkButton NavigateUri="https://ai-copyright-reproducibility.tauheed-elahee.com/viewer/"
+                         Content="https://ai-copyright-reproducibility.tauheed-elahee.com/viewer/"
+                         Padding="0" />
       </StackPanel>
 
     </Grid>

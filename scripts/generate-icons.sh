@@ -19,7 +19,9 @@ magick "$tmp/icon-16.png" "$tmp/icon-24.png" "$tmp/icon-32.png" \
        "$tmp/icon-256.png" "$repo/src/gui/Assets/icon.ico"
 
 # Avalonia's window icon is decoded by Skia on Linux/macOS, which cannot read ICO.
-cp "$tmp/icon-256.png" "$repo/src/gui/Assets/icon.png"
+# 512px so it also serves as the source for macOS .icns and Linux hicolor icons
+# at install time (see scripts/install-*.{sh,ps1}).
+cp "$tmp/icon-512.png" "$repo/src/gui/Assets/icon.png"
 
 cp "$repo/src/gui/Assets/icon.ico" "$repo/src/viewer/wwwroot/favicon.ico"
 cp "$repo/src/gui/Assets/icon.ico" "$repo/docs/favicon.ico"

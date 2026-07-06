@@ -127,9 +127,39 @@ Every log line is appended to `_allLogLines` without any size cap. A long-runnin
 rec.OrderPct = (1f - moves / (float)sections.Length) * 100f;
 ```
 
-`moves` is the count of minimum moves to correct the extracted sequence. `sections.Length` is the total section count. But `posSeq` is filtered to only items that matched a known section. If the LLM output 5 items but only 3 matched known sections, the formula divides by the full 5, not 3. This understates ordering accuracy when the model produces unrecognized items.
+`moves` is the count of minimum moves to correct the extracted sequence, computed over `posSeq` — which is filtered to only items that matched a known section (`moves = posSeq.Length − LIS(posSeq)`). But the formula divides by `sections.Length`, the full ground-truth section count. If the LLM output 5 items and only 3 matched known sections, `moves` can be at most 2, yet it is divided by the full section count — a larger denominator than the sequence `moves` was computed from. This **overstates** ordering accuracy when the model produces unrecognized items.
+
+**Worked examples** (ground truth = 10 sections, indices 0–9):
+
+- *Half the ordering wrong scores 90%.* Output `[B, A]` → `posSeq = [1, 0]`, `moves = 1`.
+  Current: `1 − 1/10` = **90%**. Of the items actually scored: `1 − 1/2` = **50%**.
+  The 90% is mostly credit for the eight sections the model never mentioned.
+- *Perfectly backwards scores 80%.* Output `[C, B, A]` → `posSeq = [2, 1, 0]`, the worst
+  possible ordering of three items, `moves = 2`. Current: `1 − 2/10` = **80%**.
+  Per-item: `1 − 2/3` = **33%**.
+- *The metric rewards forgetting.* Two maximally disordered runs:
+
+  | Output | moves | Current OrderPct |
+  |---|---|---|
+  | all 10 sections, fully reversed | 9 | `1 − 9/10` = **10%** |
+  | only 3 sections, fully reversed | 2 | `1 − 2/10` = **80%** |
+
+  Both outputs are exactly backwards, but the one that recalled *less* scores 70 points
+  higher: the fewer sections mentioned, the smaller `moves` can possibly be, while the
+  denominator stays fixed. Recall failures are laundered into ordering credit.
+- *Hallucinations are free.* Output `[B, A, X, Y, Z]` (X/Y/Z match nothing) — the
+  unrecognized items are filtered out before scoring, so this scores identically to
+  `[B, A]`: 90%, despite the response being 60% garbage.
+
+The root cause: `OrderPct` entangles recall (already measured separately by coverage)
+with ordering. Dividing by `posSeq.Length` measures ordering alone (examples become
+50% / 33% / comparable / 90%); `Math.Max(posSeq.Length, sections.Length)` keeps
+penalizing low recall — defensible, but then the metric measures "ordered recall",
+not ordering.
 
 **Fix:** Divide by `posSeq.Length` (the number of recognized items) or `Math.Max(posSeq.Length, sections.Length)`.
+
+**Caution:** any change alters published metrics — Fig 4 (ordering accuracy) in the report is built on this value, so the fix belongs in a visible version bump (v1.1.0) with the change documented, not a silent patch.
 
 ---
 

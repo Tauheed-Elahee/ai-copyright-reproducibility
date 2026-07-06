@@ -10,6 +10,14 @@
     <AssemblyName>aicr</AssemblyName>
     <Version>1.0.0</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <AssemblyTitle>aicr command-line harness</AssemblyTitle>
+    <Product>AI-Copyright-Reproducibility Harness</Product>
+    <Company>Tauheed Elahee</Company>
+    <Copyright>© 2026 Tauheed Elahee</Copyright>
+    <!-- No URL field exists in Win32 version resources; Description maps to its Comments field. -->
+    <Description>Reproducibility harness for LLM deployment testing — https://ai-copyright-reproducibility.tauheed-elahee.com</Description>
+    <!-- Applies only to single-file publishes (CI release packages); halves the binary size. -->
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
 
   <ItemGroup>

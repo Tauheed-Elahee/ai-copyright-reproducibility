@@ -36,6 +36,33 @@ Categories=Development;
 StartupWMClass=aicr-gui
 EOF
 
+# AppStream metainfo — the Linux equivalent of Windows version resources /
+# macOS Info.plist metadata; read by software centers and AppImage tooling.
+version="$(grep -oE '<Version>[^<]+' "$repo/src/gui/AICopyrightReproducibility.Gui.csproj" | cut -d'>' -f2)"
+mkdir -p "$appdir/usr/share/metainfo"
+cat > "$appdir/usr/share/metainfo/aicr-gui.appdata.xml" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>aicr-gui</id>
+  <name>AI Copyright Reproducibility</name>
+  <summary>Run and analyse AI copyright reproducibility experiments</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-PolyForm-Strict-1.0.0</project_license>
+  <developer_name>Tauheed Elahee</developer_name>
+  <description>
+    <p>A reproducibility harness for LLM deployment testing. Drives multiple
+    model deployments in parallel, runs prompts repeatedly across each, and
+    records signed, hashed, reproducible evidence for every run.</p>
+  </description>
+  <url type="homepage">https://ai-copyright-reproducibility.tauheed-elahee.com</url>
+  <launchable type="desktop-id">aicr-gui.desktop</launchable>
+  <provides><binary>aicr-gui</binary></provides>
+  <releases>
+    <release version="${version:-0.0.0}" date="$(date +%Y-%m-%d)"/>
+  </releases>
+</component>
+EOF
+
 tool="$tmp/appimagetool"
 curl -fsSL -o "$tool" \
   "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"

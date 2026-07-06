@@ -43,9 +43,14 @@ cat > "$app/Contents/Info.plist" <<EOF
   <key>CFBundleExecutable</key>         <string>aicr-gui</string>
   <key>CFBundleIconFile</key>           <string>icon.icns</string>
   <key>CFBundleShortVersionString</key> <string>${version:-0.0.0}</string>
+  <key>CFBundleVersion</key>            <string>${version:-0.0.0}</string>
+  <key>NSHumanReadableCopyright</key>   <string>© 2026 Tauheed Elahee</string>
   <key>CFBundlePackageType</key>        <string>APPL</string>
   <key>NSHighResolutionCapable</key>    <true/>
-  <key>LSMinimumSystemVersion</key>     <string>12.0</string>
+  <!-- Must match the .NET 10 runtime floor (macOS 14); a lower value lets the
+       app launch on unsupported macOS and crash instead of showing the OS's
+       "requires macOS 14.0 or later" dialog. -->
+  <key>LSMinimumSystemVersion</key>     <string>14.0</string>
 </dict>
 </plist>
 EOF

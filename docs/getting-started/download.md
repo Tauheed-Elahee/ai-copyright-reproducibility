@@ -19,7 +19,8 @@ Pre-built packages are available from [GitHub Releases](https://github.com/Tauhe
 | macOS Apple Silicon | `aicr-gui-osx-arm64.dmg` | Open, drag to Applications; first launch: right-click → Open |
 | macOS Intel | `aicr-gui-osx-x64.dmg` | Same as above |
 
-The macOS app is signed ad-hoc but not notarized, so Gatekeeper blocks the plain
+The macOS app requires **macOS 14 (Sonoma) or later** (the .NET 10 runtime floor).
+It is signed ad-hoc but not notarized, so Gatekeeper blocks the plain
 double-click on first launch — right-click the app and choose **Open** once, or allow it
 under **System Settings → Privacy & Security**.
 
@@ -34,6 +35,14 @@ under **System Settings → Privacy & Security**.
 | Windows x64 | `aicr-win-x64.exe` |
 
 On Linux and macOS, `chmod +x` the downloaded binary before running it.
+
+On macOS, a binary downloaded with a browser also carries the quarantine
+attribute, and Gatekeeper blocks unsigned quarantined binaries even from the
+terminal. Clear it with:
+
+```bash
+xattr -d com.apple.quarantine aicr-osx-arm64   # or aicr-osx-x64
+```
 
 Also download `example.project.tar.gz` from the same release — this is a template
 project directory you can copy to start a new study.

@@ -12,6 +12,7 @@
     <NoWarn>$(NoWarn);OPENAI001</NoWarn>
     <AvaloniaUseCompiledBindings>true</AvaloniaUseCompiledBindings>
     <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>

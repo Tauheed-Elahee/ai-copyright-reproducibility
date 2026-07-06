@@ -19,6 +19,13 @@ Pre-built packages are available from [GitHub Releases](https://github.com/Tauhe
 | macOS Apple Silicon | `aicr-gui-osx-arm64.dmg` | Open, drag to Applications; first launch: right-click → Open |
 | macOS Intel | `aicr-gui-osx-x64.dmg` | Same as above |
 
+On Linux, the AppImage runs on any distro from the Ubuntu 18.04 era onward
+(glibc 2.27+) with `libicu` installed — every desktop distro ships it; only
+minimal/server images lack it (symptom: "Couldn't find a valid ICU package" at
+startup). An AppImage runs in place and does not add itself to the app menu —
+for menu and dock integration, build from source with `scripts/install-linux.sh`
+or use an AppImage integrator such as AppImageLauncher.
+
 The macOS app requires **macOS 14 (Sonoma) or later** (the .NET 10 runtime floor).
 It is signed ad-hoc but not notarized, so Gatekeeper blocks the plain
 double-click on first launch — right-click the app and choose **Open** once, or allow it
